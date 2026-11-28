@@ -2320,6 +2320,15 @@ def manager_login():
 
         session_token = "sess_" + uuid.uuid4().hex
         dev_info = get_client_device_info(request)
+        final_device_id = device_id or ("dev_" + uuid.uuid4().hex[:12])
+
+        # إغلاق الجلسات القديمة المكررة لنفس الجهاز ونفس الحساب لمنع تكرار الكروت
+        if device_id:
+            db.query(ActiveSession).filter(
+                ActiveSession.username == account.username,
+                ActiveSession.device_id == final_device_id,
+                ActiveSession.is_active == True
+            ).update({ActiveSession.is_active: False}, synchronize_session=False)
 
         new_session = ActiveSession(
             session_token=session_token,
@@ -2331,7 +2340,7 @@ def manager_login():
             browser=dev_info["browser"],
             os=dev_info["os"],
             ip_address=dev_info["ip_address"],
-            device_id=device_id or ("dev_" + uuid.uuid4().hex[:12]),
+            device_id=final_device_id,
             is_active=True,
             created_at=datetime.utcnow(),
             last_active_at=datetime.utcnow()
@@ -2350,18 +2359,69 @@ def manager_login():
         })
 
 
+def _format_relative_arabic(seconds):
+    sec = max(0, int(seconds or 0))
+    if sec < 45:
+        return "الآن"
+    if sec < 3600:
+        mins = max(1, sec // 60)
+        return f"منذ {mins} دقيقة" if mins > 2 else ("منذ دقيقة" if mins == 1 else "منذ دقيقتين")
+    if sec < 86400:
+        hrs = sec // 3600
+        return f"منذ {hrs} ساعة" if hrs > 2 else ("منذ ساعة" if hrs == 1 else "منذ ساعتين")
+    days = sec // 86400
+    return f"منذ {days} يوم" if days > 2 else ("منذ يوم" if days == 1 else "منذ يومين")
+
+
 @app.route("/api/auth/session-ping", methods=["POST"])
 @app.route("/api/cezar/auth/session-ping", methods=["POST"])
 def session_ping():
+    import uuid
     data = request.get_json(silent=True) or {}
     token = request.headers.get("X-Session-Token") or data.get("session_token")
-    if not token:
-        return jsonify({"status": "active"}), 200
+    is_logout = bool(data.get("is_logout"))
 
     with SessionLocal() as db:
-        sess = db.query(ActiveSession).filter(ActiveSession.session_token == token).first()
+        sess = None
+        if token:
+            sess = db.query(ActiveSession).filter(ActiveSession.session_token == token).first()
+
+        # تسجيل تلقائي للجلسات المفتوحة مسبقاً قبل التحديث
+        new_session_token = None
+        if not sess and not is_logout:
+            username = (data.get("username") or "").strip()
+            if username:
+                dev_info = get_client_device_info(request)
+                device_id = (data.get("device_id") or "").strip() or ("dev_" + uuid.uuid4().hex[:12])
+                new_session_token = "sess_" + uuid.uuid4().hex
+                sess = ActiveSession(
+                    session_token=new_session_token,
+                    username=username,
+                    manager_name=(data.get("manager_name") or username).strip(),
+                    role=(data.get("role") or "admin").strip(),
+                    device_type=dev_info["device_type"],
+                    device_name=dev_info["device_name"],
+                    browser=dev_info["browser"],
+                    os=dev_info["os"],
+                    ip_address=dev_info["ip_address"],
+                    device_id=device_id,
+                    is_active=True,
+                    created_at=datetime.utcnow(),
+                    last_active_at=datetime.utcnow()
+                )
+                db.add(sess)
+                db.commit()
+            else:
+                return jsonify({"status": "active"}), 200
+
         if not sess:
             return jsonify({"status": "active"}), 200
+
+        if is_logout:
+            sess.is_active = False
+            sess.last_active_at = datetime.utcnow()
+            db.commit()
+            return jsonify({"status": "logged_out"}), 200
 
         if not sess.is_active:
             return jsonify({
@@ -2369,13 +2429,31 @@ def session_ping():
                 "detail": "تم إنهاء جلستك من هذا الجهاز وتسجيل الخروج من قبل المشرف"
             }), 401
 
+        dev_info = get_client_device_info(request)
         sess.last_active_at = datetime.utcnow()
+        sess.ip_address = dev_info["ip_address"]
+        if data.get("device_id") and not sess.device_id:
+            sess.device_id = str(data.get("device_id")).strip()
         db.commit()
-        return jsonify({
+
+        now = datetime.utcnow()
+        active_list = db.query(ActiveSession).filter(ActiveSession.is_active == True).all()
+        online_count = sum(
+            1 for a in active_list
+            if a.last_active_at and (now - a.last_active_at).total_seconds() < 90
+        )
+
+        resp = {
             "status": "active",
             "session_id": sess.id,
-            "username": sess.username
-        }), 200
+            "username": sess.username,
+            "online_count": online_count,
+            "total_active": len(active_list)
+        }
+        if new_session_token:
+            resp["new_session_token"] = new_session_token
+            resp["device_id"] = sess.device_id
+        return jsonify(resp), 200
 
 
 @app.route("/api/auth/active-sessions", methods=["GET"])
@@ -2386,15 +2464,29 @@ def get_active_sessions():
     now = datetime.utcnow()
 
     with SessionLocal() as db:
-        sessions = db.query(ActiveSession).filter(
-            ActiveSession.is_active == True
-        ).order_by(desc(ActiveSession.last_active_at)).all()
+        # إظهار الجلسات النشطة (أونلاين وأوفلاين) + آخر الجلسات المنتهية/المسجل خروجها
+        sessions = db.query(ActiveSession).order_by(
+            desc(ActiveSession.is_active),
+            desc(ActiveSession.last_active_at)
+        ).limit(60).all()
 
         results = []
         for s in sessions:
-            idle_seconds = (now - s.last_active_at).total_seconds() if s.last_active_at else 9999
-            is_online = idle_seconds < 180
+            idle_seconds = (now - s.last_active_at).total_seconds() if s.last_active_at else 99999
             is_current = bool(curr_token and s.session_token == curr_token)
+
+            if not s.is_active:
+                status_code = "ended"
+                is_online = False
+            elif idle_seconds < 90:
+                status_code = "online"
+                is_online = True
+            elif idle_seconds < 300:
+                status_code = "idle"
+                is_online = False
+            else:
+                status_code = "offline"
+                is_online = False
 
             results.append({
                 "id": s.id,
@@ -2408,18 +2500,39 @@ def get_active_sessions():
                 "os": s.os or "نظام تشغيل",
                 "ip_address": s.ip_address or "127.0.0.1",
                 "device_id": s.device_id or "-",
+                "is_active": bool(s.is_active),
                 "is_current": is_current,
                 "is_online": is_online,
+                "status_code": status_code,
                 "idle_seconds": int(idle_seconds),
+                "relative_last_active": _format_relative_arabic(idle_seconds),
                 "created_at": (s.created_at + cairo_offset).strftime("%Y-%m-%d %I:%M %p") if s.created_at else "-",
                 "last_active_at": (s.last_active_at + cairo_offset).strftime("%Y-%m-%d %I:%M %p") if s.last_active_at else "-"
             })
 
         return jsonify({
             "status": "success",
-            "total_active": len(results),
-            "online_count": sum(1 for r in results if r["is_online"]),
+            "total_all": len(results),
+            "total_active": sum(1 for r in results if r["is_active"]),
+            "online_count": sum(1 for r in results if r["status_code"] == "online"),
+            "offline_count": sum(1 for r in results if r["status_code"] in ("idle", "offline")),
+            "ended_count": sum(1 for r in results if r["status_code"] == "ended"),
             "sessions": results
+        })
+
+
+@app.route("/api/auth/delete-session/<int:session_id>", methods=["POST"])
+@app.route("/api/cezar/auth/delete-session/<int:session_id>", methods=["POST"])
+def delete_session_record(session_id):
+    with SessionLocal() as db:
+        sess = db.query(ActiveSession).filter(ActiveSession.id == session_id).first()
+        if not sess:
+            return jsonify({"detail": "السجل غير موجود", "status": "error"}), 404
+        db.delete(sess)
+        db.commit()
+        return jsonify({
+            "status": "success",
+            "message": "تم إزالة سجل الجهاز من القائمة بنجاح"
         })
 
 

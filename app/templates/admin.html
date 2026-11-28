@@ -2796,18 +2796,21 @@
         <!-- 8. Active Login Sessions & Devices (الأجهزة المتصلة والجلسات النشطة) -->
         <div id="ownerSubSessions" class="owner-panel" style="display: none;">
             <!-- Top Controls Bar -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; background: white; padding: 18px 22px; border-radius: 16px; border: 1.5px solid #CBD5E1; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; background: white; padding: 18px 22px; border-radius: 16px; border: 1.5px solid #CBD5E1; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                 <div>
-                    <h3 style="font-size: 17px; font-weight: 900; color: #1E293B; margin: 0 0 4px; display: flex; align-items: center; gap: 8px;">
+                    <h3 style="font-size: 17px; font-weight: 900; color: #1E293B; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <i class="fa-solid fa-laptop-mobile" style="color: #2563EB;"></i> الأجهزة المتصلة والجلسات النشطة (Active Sessions)
+                        <span style="background: #F0FDF4; color: #15803D; border: 1px solid #86EFAC; font-size: 10.5px; padding: 2px 9px; border-radius: 20px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;">
+                            <span style="width: 7px; height: 7px; border-radius: 50%; background: #16A34A; display: inline-block;"></span> تحديث حي تلقائي (Live)
+                        </span>
                     </h3>
                     <p style="font-size: 12px; color: #64748B; margin: 0;">
-                        مراقبة حية لجميع الأجهزة والموبايلات وشاشات الكاشير المسجلة بالدخول إلى النظام مع إمكانية إنهاء الجلسات عن بُعد مثل فيسبوك وواتساب.
+                        مراقبة حية وديناميكية لجميع الأجهزة (أونلاين وأوفلاين) المسجلة بالدخول مع إمكانية طرد أي جهاز عن بُعد مثل فيسبوك وواتساب.
                     </p>
                 </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <button class="pin-btn" onclick="loadActiveSessions()" style="background: #2563EB; color: white; padding: 8px 16px; font-size: 12px; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; margin: 0;">
-                        <i class="fa-solid fa-rotate"></i> تحديث الأجهزة
+                    <button class="pin-btn" onclick="loadActiveSessions(false)" style="background: #2563EB; color: white; padding: 8px 16px; font-size: 12px; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; margin: 0;">
+                        <i class="fa-solid fa-rotate"></i> تحديث فوري
                     </button>
                     <button class="pin-btn" onclick="terminateAllOtherSessions()" style="background: #FEE2E2; color: #DC2626; border: 1.5px solid #FCA5A5; padding: 8px 16px; font-size: 12px; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; margin: 0;">
                         <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج من كافة الأجهزة الأخرى
@@ -2816,28 +2819,41 @@
             </div>
 
             <!-- Summary KPI Stats -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px;">
-                <div style="background: white; border: 1.5px solid #BBF7D0; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(22,163,74,0.04);">
-                    <div style="font-size: 11px; font-weight: 800; color: #15803D; margin-bottom: 4px;">🟢 أجهزة متصلة الآن (Online)</div>
-                    <div id="kpiOnlineDevicesCount" style="font-size: 26px; font-weight: 900; color: #166534;">0</div>
-                    <div style="font-size: 11px; color: #86EFAC; margin-top: 4px;">نشطة وتتفاعل مع النظام حالياً</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px;">
+                <div style="background: white; border: 1.5px solid #BBF7D0; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(22,163,74,0.04);">
+                    <div style="font-size: 11px; font-weight: 800; color: #15803D; margin-bottom: 4px;">🟢 متصل الآن (Online)</div>
+                    <div id="kpiOnlineDevicesCount" style="font-size: 24px; font-weight: 900; color: #166534;">0</div>
+                    <div style="font-size: 11px; color: #16A34A; margin-top: 2px;">نشط ومتصل حالياً</div>
                 </div>
-                <div style="background: white; border: 1.5px solid #BFDBFE; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(37,99,235,0.04);">
-                    <div style="font-size: 11px; font-weight: 800; color: #1D4ED8; margin-bottom: 4px;">📱 إجمالي الجلسات النشطة</div>
-                    <div id="kpiTotalSessionsCount" style="font-size: 26px; font-weight: 900; color: #1E40AF;">0</div>
-                    <div style="font-size: 11px; color: #93C5FD; margin-top: 4px;">مسجلة الدخول باليوزر والباسورد</div>
+                <div style="background: white; border: 1.5px solid #CBD5E1; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.03);">
+                    <div style="font-size: 11px; font-weight: 800; color: #475569; margin-bottom: 4px;">⚫ أوفلاين / غير متصل</div>
+                    <div id="kpiOfflineDevicesCount" style="font-size: 24px; font-weight: 900; color: #334155;">0</div>
+                    <div style="font-size: 11px; color: #64748B; margin-top: 2px;">أغلق المتصفح أو بدون نت</div>
                 </div>
-                <div style="background: white; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
+                <div style="background: white; border: 1.5px solid #BFDBFE; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(37,99,235,0.04);">
+                    <div style="font-size: 11px; font-weight: 800; color: #1D4ED8; margin-bottom: 4px;">📱 إجمالي الجلسات المفتوحة</div>
+                    <div id="kpiTotalSessionsCount" style="font-size: 24px; font-weight: 900; color: #1E40AF;">0</div>
+                    <div style="font-size: 11px; color: #3B82F6; margin-top: 2px;">مسجلة الدخول بالنظام</div>
+                </div>
+                <div style="background: white; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
                     <div style="font-size: 11px; font-weight: 800; color: #64748B; margin-bottom: 4px;">💻 جهازك الحالي</div>
-                    <div id="kpiCurrentDeviceName" style="font-size: 14px; font-weight: 900; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">جاري الفحص...</div>
+                    <div id="kpiCurrentDeviceName" style="font-size: 13.5px; font-weight: 900; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">جاري الفحص...</div>
                     <div id="kpiCurrentDeviceIp" style="font-size: 11px; color: #94A3B8; margin-top: 4px;">IP: ...</div>
                 </div>
+            </div>
+
+            <!-- Filter Pills Bar -->
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; background: white; padding: 10px 14px; border-radius: 12px; border: 1px solid #E2E8F0;">
+                <button class="pin-btn session-filter-pill active" data-sfilter="all" onclick="setSessionFilter('all', this)" style="background: #0F172A; color: white; padding: 6px 14px; font-size: 12px; font-weight: 800; border-radius: 8px; margin: 0;">الكل (<span id="sCountAll">0</span>)</button>
+                <button class="pin-btn session-filter-pill" data-sfilter="online" onclick="setSessionFilter('online', this)" style="background: #F0FDF4; color: #166534; border: 1px solid #86EFAC; padding: 6px 14px; font-size: 12px; font-weight: 800; border-radius: 8px; margin: 0;">🟢 متصل الآن (<span id="sCountOnline">0</span>)</button>
+                <button class="pin-btn session-filter-pill" data-sfilter="offline" onclick="setSessionFilter('offline', this)" style="background: #F8FAFC; color: #334155; border: 1px solid #CBD5E1; padding: 6px 14px; font-size: 12px; font-weight: 800; border-radius: 8px; margin: 0;">⚫ أوفلاين / خامل (<span id="sCountOffline">0</span>)</button>
+                <button class="pin-btn session-filter-pill" data-sfilter="ended" onclick="setSessionFilter('ended', this)" style="background: #FEF2F2; color: #991B1B; border: 1px solid #FCA5A5; padding: 6px 14px; font-size: 12px; font-weight: 800; border-radius: 8px; margin: 0;">🔴 منتهية / مسجل خروج (<span id="sCountEnded">0</span>)</button>
             </div>
 
             <!-- Active Sessions Grid -->
             <div id="activeSessionsContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
                 <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #888;">
-                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; color: #2563EB;"></i><br><br>جاري تحميل الأجهزة والجلسات النشطة...
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; color: #2563EB;"></i><br><br>جاري تحميل الأجهزة والجلسات...
                 </div>
             </div>
         </div>
@@ -4200,7 +4216,7 @@
                 const res = await fetch('/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: u, password: p })
+                    body: JSON.stringify({ username: u, password: p, device_id: getOrCreateDeviceId() })
                 });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {
@@ -10990,23 +11006,52 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
            8. ACTIVE SESSIONS & DEVICE MANAGEMENT (مراقبة الجلسات والأجهزة وطرد الأجهزة)
            ========================================================================== */
         let sessionHeartbeatTimer = null;
+        let sessionsLiveRefreshTimer = null;
+        let currentSessionFilter = 'all';
+        let cachedSessionsList = [];
+
+        function getOrCreateDeviceId() {
+            let devId = localStorage.getItem('cezar_device_id');
+            if (!devId) {
+                devId = 'dev_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36).slice(-4);
+                localStorage.setItem('cezar_device_id', devId);
+            }
+            return devId;
+        }
 
         function startSessionHeartbeat() {
             if (!sessionHeartbeatTimer) {
                 pingSessionHeartbeat();
-                sessionHeartbeatTimer = setInterval(pingSessionHeartbeat, 30000); // كل 30 ثانية
+                sessionHeartbeatTimer = setInterval(pingSessionHeartbeat, 15000); // كل 15 ثانية للتحديث الحي
+            }
+            if (!sessionsLiveRefreshTimer) {
+                sessionsLiveRefreshTimer = setInterval(() => {
+                    const panel = document.getElementById('ownerSubSessions');
+                    if (panel && panel.style.display !== 'none') {
+                        loadActiveSessions(true);
+                    }
+                }, 10000); // تحديث تلقائي كل 10 ثواني أثناء فتح شاشة الأجهزة
             }
         }
 
         async function pingSessionHeartbeat() {
-            const token = localStorage.getItem('cezar_session_token') || sessionStorage.getItem('cezar_manager_token');
-            if (!token) return;
+            const token = localStorage.getItem('cezar_session_token') || sessionStorage.getItem('cezar_manager_token') || '';
+            const username = sessionStorage.getItem('cezar_manager_username') || '';
+            const managerName = sessionStorage.getItem('cezar_manager_name') || '';
+            const role = sessionStorage.getItem('cezar_role') || 'admin';
+            if (!token && !username) return;
 
             try {
                 const res = await fetch('/api/auth/session-ping', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Session-Token': token },
-                    body: JSON.stringify({ session_token: token })
+                    body: JSON.stringify({
+                        session_token: token,
+                        device_id: getOrCreateDeviceId(),
+                        username: username,
+                        manager_name: managerName,
+                        role: role
+                    })
                 });
 
                 if (res.status === 401) {
@@ -11015,19 +11060,51 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                         clearInterval(sessionHeartbeatTimer);
                         sessionHeartbeatTimer = null;
                     }
+                    if (sessionsLiveRefreshTimer) {
+                        clearInterval(sessionsLiveRefreshTimer);
+                        sessionsLiveRefreshTimer = null;
+                    }
                     sessionStorage.clear();
                     localStorage.removeItem('cezar_session_token');
                     alert(data.detail || '🛑 تم إنهاء جلستك من هذا الجهاز وتسجيل الخروج عن بُعد من قبل المشرف!');
                     location.reload();
+                    return;
+                }
+
+                const data = await res.json().catch(() => ({}));
+                if (data.new_session_token) {
+                    localStorage.setItem('cezar_session_token', data.new_session_token);
+                    sessionStorage.setItem('cezar_manager_token', data.new_session_token);
+                }
+                if (typeof data.total_active !== 'undefined' && document.getElementById('badgeActiveDevicesCount')) {
+                    document.getElementById('badgeActiveDevicesCount').innerText = data.total_active;
                 }
             } catch(e) {
                 // Ignore transient network errors
             }
         }
 
-        async function loadActiveSessions() {
+        function setSessionFilter(filter, btnEl) {
+            currentSessionFilter = filter;
+            document.querySelectorAll('.session-filter-pill').forEach(b => {
+                b.style.outline = 'none';
+                b.style.transform = 'none';
+                b.style.boxShadow = 'none';
+            });
+            if (btnEl) {
+                btnEl.style.outline = '2px solid #2563EB';
+                btnEl.style.boxShadow = '0 2px 8px rgba(37,99,235,0.2)';
+            }
+            renderActiveSessionsGrid();
+        }
+
+        async function loadActiveSessions(silent = false) {
             const container = document.getElementById('activeSessionsContainer');
             if (!container) return;
+
+            if (!silent && cachedSessionsList.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #888;"><i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; color: #2563EB;"></i><br><br>جاري تحميل الأجهزة والجلسات...</div>`;
+            }
 
             const token = localStorage.getItem('cezar_session_token') || sessionStorage.getItem('cezar_manager_token') || '';
 
@@ -11038,21 +11115,24 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                 const data = await res.json();
 
                 if (data.status === 'success') {
-                    const sessions = data.sessions || [];
+                    cachedSessionsList = data.sessions || [];
                     const onlineCount = data.online_count || 0;
-                    const totalCount = data.total_active || sessions.length;
+                    const offlineCount = data.offline_count || 0;
+                    const endedCount = data.ended_count || 0;
+                    const totalActive = data.total_active || 0;
+                    const totalAll = data.total_all || cachedSessionsList.length;
 
-                    if (document.getElementById('kpiOnlineDevicesCount')) {
-                        document.getElementById('kpiOnlineDevicesCount').innerText = onlineCount;
-                    }
-                    if (document.getElementById('kpiTotalSessionsCount')) {
-                        document.getElementById('kpiTotalSessionsCount').innerText = totalCount;
-                    }
-                    if (document.getElementById('badgeActiveDevicesCount')) {
-                        document.getElementById('badgeActiveDevicesCount').innerText = totalCount;
-                    }
+                    if (document.getElementById('kpiOnlineDevicesCount')) document.getElementById('kpiOnlineDevicesCount').innerText = onlineCount;
+                    if (document.getElementById('kpiOfflineDevicesCount')) document.getElementById('kpiOfflineDevicesCount').innerText = offlineCount;
+                    if (document.getElementById('kpiTotalSessionsCount')) document.getElementById('kpiTotalSessionsCount').innerText = totalActive;
+                    if (document.getElementById('badgeActiveDevicesCount')) document.getElementById('badgeActiveDevicesCount').innerText = totalActive;
 
-                    const current = sessions.find(s => s.is_current) || sessions[0];
+                    if (document.getElementById('sCountAll')) document.getElementById('sCountAll').innerText = totalAll;
+                    if (document.getElementById('sCountOnline')) document.getElementById('sCountOnline').innerText = onlineCount;
+                    if (document.getElementById('sCountOffline')) document.getElementById('sCountOffline').innerText = offlineCount;
+                    if (document.getElementById('sCountEnded')) document.getElementById('sCountEnded').innerText = endedCount;
+
+                    const current = cachedSessionsList.find(s => s.is_current) || cachedSessionsList[0];
                     if (current) {
                         if (document.getElementById('kpiCurrentDeviceName')) {
                             document.getElementById('kpiCurrentDeviceName').innerText = `${current.device_name} (${current.browser})`;
@@ -11062,114 +11142,162 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                         }
                     }
 
-                    if (sessions.length === 0) {
-                        container.innerHTML = `
-                            <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: white; border-radius: 14px; border: 1.5px dashed #CBD5E1; color: #64748B;">
-                                <i class="fa-solid fa-laptop-slash" style="font-size: 36px; color: #94A3B8; margin-bottom: 12px;"></i>
-                                <p style="font-weight: 800; font-size: 14px; margin: 0;">لا توجد جلسات أو أجهزة مسجلة حالياً</p>
-                            </div>
-                        `;
-                        return;
-                    }
-
-                    container.innerHTML = sessions.map(s => {
-                        let iconClass = 'fa-desktop';
-                        let iconBg = '#EFF6FF';
-                        let iconColor = '#2563EB';
-
-                        if (s.device_type === 'mobile') {
-                            iconClass = 'fa-mobile-screen-button';
-                            iconBg = '#F0FDF4';
-                            iconColor = '#16A34A';
-                        } else if (s.device_type === 'tablet') {
-                            iconClass = 'fa-tablet-screen-button';
-                            iconBg = '#FEF3C7';
-                            iconColor = '#D97706';
-                        }
-
-                        const onlineBadge = s.is_online
-                            ? `<span style="background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px;">
-                                <span style="width: 7px; height: 7px; border-radius: 50%; background: #16A34A; display: inline-block;"></span> متصل الآن
-                               </span>`
-                            : `<span style="background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">
-                                <span style="width: 7px; height: 7px; border-radius: 50%; background: #94A3B8; display: inline-block;"></span> خامل (${Math.max(1, Math.round((s.idle_seconds || 0)/60))} د)
-                               </span>`;
-
-                        const currentBadge = s.is_current
-                            ? `<span style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #93C5FD; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px;">
-                                <i class="fa-solid fa-star" style="color: #2563EB;"></i> جهازك الحالي
-                               </span>`
-                            : '';
-
-                        const actionHtml = s.is_current
-                            ? `<div style="text-align: center; padding: 8px; background: #F8FAFC; border-radius: 8px; font-size: 12px; font-weight: 800; color: #2563EB; border: 1px dashed #93C5FD;">
-                                <i class="fa-solid fa-check-circle"></i> أنت تستخدم هذا الجهاز حالياً
-                               </div>`
-                            : `<button onclick="terminateSession(${s.id}, '${s.device_name}')" style="width: 100%; background: #FEE2E2; color: #DC2626; border: 1.5px solid #FCA5A5; padding: 9px; border-radius: 9px; font-size: 12px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s;" onmouseover="this.style.background='#DC2626'; this.style.color='#fff';" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626';">
-                                <i class="fa-solid fa-ban"></i> إنهاء الجلسة وطرد هذا الجهاز
-                               </button>`;
-
-                        return `
-                            <div style="background: white; border: 1.5px solid ${s.is_current ? '#93C5FD' : '#E2E8F0'}; border-radius: 16px; padding: 18px; box-shadow: ${s.is_current ? '0 4px 14px rgba(37,99,235,0.08)' : '0 2px 6px rgba(0,0,0,0.02)'}; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
-                                <div>
-                                    <!-- Header with icon and badges -->
-                                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-                                        <div style="display: flex; align-items: center; gap: 10px;">
-                                            <div style="width: 42px; height: 42px; border-radius: 12px; background: ${iconBg}; color: ${iconColor}; display: flex; align-items: center; justify-content: center; font-size: 20px;">
-                                                <i class="fa-solid ${iconClass}"></i>
-                                            </div>
-                                            <div>
-                                                <div style="font-size: 14px; font-weight: 900; color: #0F172A;">${s.device_name}</div>
-                                                <div style="font-size: 11px; font-weight: 700; color: #64748B;">${s.browser} • ${s.os}</div>
-                                            </div>
-                                        </div>
-                                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-                                            ${onlineBadge}
-                                            ${currentBadge}
-                                        </div>
-                                    </div>
-
-                                    <!-- Details list -->
-                                    <div style="background: #F8FAFC; border-radius: 10px; padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; border: 1px solid #F1F5F9;">
-                                        <div style="display: flex; justify-content: space-between;">
-                                            <span style="color: #64748B; font-weight: 700;">المستخدم / الحساب:</span>
-                                            <span style="font-weight: 800; color: #1E293B;"><i class="fa-solid fa-user-circle"></i> ${s.username} (${s.role || 'كاشير'})</span>
-                                        </div>
-                                        <div style="display: flex; justify-content: space-between;">
-                                            <span style="color: #64748B; font-weight: 700;">عنوان الـ IP:</span>
-                                            <span style="font-weight: 900; color: #0284C7; font-family: monospace; direction: ltr;">${s.ip_address}</span>
-                                        </div>
-                                        <div style="display: flex; justify-content: space-between;">
-                                            <span style="color: #64748B; font-weight: 700;">معرّف الجهاز (ID):</span>
-                                            <span style="font-weight: 800; color: #475569; font-family: monospace; font-size: 11px;">${s.device_id || '-'}</span>
-                                        </div>
-                                        <div style="display: flex; justify-content: space-between;">
-                                            <span style="color: #64748B; font-weight: 700;">وقت تسجيل الدخول:</span>
-                                            <span style="font-weight: 700; color: #334155; font-size: 11px;">${s.created_at}</span>
-                                        </div>
-                                        <div style="display: flex; justify-content: space-between;">
-                                            <span style="color: #64748B; font-weight: 700;">آخر نشاط وتفاعل:</span>
-                                            <span style="font-weight: 800; color: ${s.is_online ? '#15803D' : '#64748B'}; font-size: 11px;">${s.last_active_at}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Action Button -->
-                                <div>
-                                    ${actionHtml}
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
+                    renderActiveSessionsGrid();
                 }
             } catch(e) {
                 console.error('Error loading active sessions:', e);
+                if (!silent) {
+                    container.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #DC2626; font-weight: 800;">
+                            <i class="fa-solid fa-circle-exclamation" style="font-size: 24px; margin-bottom: 8px;"></i><br>
+                            تعذر تحميل قائمة الأجهزة المتصلة: ${e.message}
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function renderActiveSessionsGrid() {
+            const container = document.getElementById('activeSessionsContainer');
+            if (!container) return;
+
+            let filtered = cachedSessionsList;
+            if (currentSessionFilter === 'online') {
+                filtered = cachedSessionsList.filter(s => s.status_code === 'online');
+            } else if (currentSessionFilter === 'offline') {
+                filtered = cachedSessionsList.filter(s => s.status_code === 'offline' || s.status_code === 'idle');
+            } else if (currentSessionFilter === 'ended') {
+                filtered = cachedSessionsList.filter(s => s.status_code === 'ended');
+            }
+
+            if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div style="grid-column: 1 / -1; text-align: center; padding: 30px; color: #DC2626; font-weight: 800;">
-                        <i class="fa-solid fa-circle-exclamation" style="font-size: 24px; margin-bottom: 8px;"></i><br>
-                        تعذر تحميل قائمة الأجهزة المتصلة: ${e.message}
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: white; border-radius: 14px; border: 1.5px dashed #CBD5E1; color: #64748B;">
+                        <i class="fa-solid fa-laptop-slash" style="font-size: 36px; color: #94A3B8; margin-bottom: 12px;"></i>
+                        <p style="font-weight: 800; font-size: 14px; margin: 0;">لا توجد أجهزة في هذا التصنيف حالياً</p>
                     </div>
                 `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(s => {
+                let iconClass = 'fa-desktop';
+                let iconBg = '#EFF6FF';
+                let iconColor = '#2563EB';
+
+                if (s.device_type === 'mobile') {
+                    iconClass = 'fa-mobile-screen-button';
+                    iconBg = '#F0FDF4';
+                    iconColor = '#16A34A';
+                } else if (s.device_type === 'tablet') {
+                    iconClass = 'fa-tablet-screen-button';
+                    iconBg = '#FEF3C7';
+                    iconColor = '#D97706';
+                }
+
+                let statusBadge = '';
+                let cardBorder = s.is_current ? '#93C5FD' : '#E2E8F0';
+                if (s.status_code === 'online') {
+                    statusBadge = `<span style="background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 5px;">
+                        <span style="width: 7px; height: 7px; border-radius: 50%; background: #16A34A; display: inline-block;"></span> متصل الآن
+                    </span>`;
+                } else if (s.status_code === 'idle') {
+                    statusBadge = `<span style="background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 5px;">
+                        <span style="width: 7px; height: 7px; border-radius: 50%; background: #D97706; display: inline-block;"></span> خامل (${s.relative_last_active})
+                    </span>`;
+                } else if (s.status_code === 'offline') {
+                    cardBorder = '#CBD5E1';
+                    statusBadge = `<span style="background: #E2E8F0; color: #334155; border: 1px solid #94A3B8; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 5px;">
+                        <span style="width: 7px; height: 7px; border-radius: 50%; background: #475569; display: inline-block;"></span> أوفلاين (${s.relative_last_active})
+                    </span>`;
+                } else {
+                    cardBorder = '#FECACA';
+                    statusBadge = `<span style="background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 5px;">
+                        <span style="width: 7px; height: 7px; border-radius: 50%; background: #DC2626; display: inline-block;"></span> منتهية / مسجل خروج
+                    </span>`;
+                }
+
+                const currentBadge = s.is_current
+                    ? `<span style="background: #EFF6FF; color: #1D4ED8; border: 1px solid #93C5FD; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; gap: 4px;">
+                        <i class="fa-solid fa-star" style="color: #2563EB;"></i> جهازك الحالي
+                       </span>`
+                    : '';
+
+                let actionHtml = '';
+                if (s.is_current) {
+                    actionHtml = `<div style="text-align: center; padding: 8px; background: #F8FAFC; border-radius: 8px; font-size: 12px; font-weight: 800; color: #2563EB; border: 1px dashed #93C5FD;">
+                        <i class="fa-solid fa-check-circle"></i> أنت تستخدم هذا الجهاز حالياً
+                    </div>`;
+                } else if (s.is_active) {
+                    actionHtml = `<button onclick="terminateSession(${s.id}, '${s.device_name}')" style="width: 100%; background: #FEE2E2; color: #DC2626; border: 1.5px solid #FCA5A5; padding: 9px; border-radius: 9px; font-size: 12px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s;" onmouseover="this.style.background='#DC2626'; this.style.color='#fff';" onmouseout="this.style.background='#FEE2E2'; this.style.color='#DC2626';">
+                        <i class="fa-solid fa-ban"></i> إنهاء الجلسة وطرد هذا الجهاز
+                    </button>`;
+                } else {
+                    actionHtml = `<button onclick="deleteSessionRecord(${s.id})" style="width: 100%; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; padding: 8px; border-radius: 9px; font-size: 11.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <i class="fa-solid fa-trash-can"></i> إزالة من السجل
+                    </button>`;
+                }
+
+                return `
+                    <div style="background: ${s.status_code === 'ended' ? '#FAFAFA' : 'white'}; border: 1.5px solid ${cardBorder}; border-radius: 16px; padding: 18px; box-shadow: ${s.is_current ? '0 4px 14px rgba(37,99,235,0.08)' : '0 2px 6px rgba(0,0,0,0.02)'}; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; opacity: ${s.status_code === 'ended' ? '0.82' : '1'};">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 6px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 42px; height: 42px; border-radius: 12px; background: ${iconBg}; color: ${iconColor}; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;">
+                                        <i class="fa-solid ${iconClass}"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 14px; font-weight: 900; color: #0F172A;">${s.device_name}</div>
+                                        <div style="font-size: 11px; font-weight: 700; color: #64748B;">${s.browser} • ${s.os}</div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
+                                    ${statusBadge}
+                                    ${currentBadge}
+                                </div>
+                            </div>
+
+                            <div style="background: #F8FAFC; border-radius: 10px; padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; border: 1px solid #F1F5F9;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: #64748B; font-weight: 700;">المستخدم / الحساب:</span>
+                                    <span style="font-weight: 800; color: #1E293B;"><i class="fa-solid fa-user-circle"></i> ${s.username} (${s.role || 'كاشير'})</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: #64748B; font-weight: 700;">عنوان الـ IP:</span>
+                                    <span style="font-weight: 900; color: #0284C7; font-family: monospace; direction: ltr;">${s.ip_address}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: #64748B; font-weight: 700;">معرّف الجهاز (ID):</span>
+                                    <span style="font-weight: 800; color: #475569; font-family: monospace; font-size: 11px;">${s.device_id || '-'}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: #64748B; font-weight: 700;">وقت تسجيل الدخول:</span>
+                                    <span style="font-weight: 700; color: #334155; font-size: 11px;">${s.created_at}</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: #64748B; font-weight: 700;">آخر ظهور / نشاط:</span>
+                                    <span style="font-weight: 800; color: ${s.status_code === 'online' ? '#15803D' : '#475569'}; font-size: 11px;">${s.last_active_at} (${s.relative_last_active})</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            ${actionHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function deleteSessionRecord(sessionId) {
+            try {
+                const res = await fetch(`/api/auth/delete-session/${sessionId}`, { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    loadActiveSessions(true);
+                }
+            } catch(e) {
+                console.error(e);
             }
         }
 
