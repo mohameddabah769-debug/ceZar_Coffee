@@ -306,3 +306,24 @@ class VoidAuditLog(Base):
     action_type = Column(String(50), default="إلغاء أوردر كامل")
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
 
+
+class ActiveSession(Base):
+    """سجل الأجهزة المتصلة والجلسات النشطة في كافيه سيزر (مثل فيسبوك وواتساب)."""
+    __tablename__ = "active_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_token = Column(String(120), unique=True, index=True, nullable=False)
+    username = Column(String(100), nullable=False, index=True)
+    manager_name = Column(String(120), default="مستخدم")
+    role = Column(String(50), default="cashier")  # admin, cashier, barista, waiter
+    device_type = Column(String(50), default="desktop")  # desktop, mobile, tablet
+    device_name = Column(String(120), default="كمبيوتر مكتبي")  # e.g., Windows PC, iPhone, Android
+    browser = Column(String(100), default="Chrome")  # Chrome, Safari, Edge, Firefox
+    os = Column(String(100), default="Windows")  # Windows 11, Android, iOS, macOS
+    ip_address = Column(String(100), default="127.0.0.1")
+    device_id = Column(String(120), nullable=True)
+    is_active = Column(Boolean, default=True)  # True = نشط، False = تم طرده
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    last_active_at = Column(DateTime, default=datetime.utcnow, index=True)
+
+

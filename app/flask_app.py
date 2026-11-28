@@ -17,11 +17,11 @@ from sqlalchemy.exc import OperationalError as SAOperationalError
 
 try:
     from .database import engine, Base, SessionLocal
-    from .models import MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog
+    from .models import MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog, ActiveSession
     from .seed import seed_menu
 except ImportError:
     from database import engine, Base, SessionLocal
-    from models import MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog
+    from models import MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog, ActiveSession
     from seed import seed_menu
 
 Base.metadata.create_all(bind=engine)
@@ -2221,15 +2221,95 @@ def export_full_data_csv():
 
 
 # ==========================================
-# 9. تسجيل الدخول
+# 9. تسجيل الدخول وإدارة الأجهزة والجلسات النشطة (Active Sessions & Devices)
 # ==========================================
+
+def get_client_device_info(req):
+    user_agent = req.headers.get("User-Agent", "")
+    ip = req.headers.get("X-Forwarded-For", req.remote_addr or "127.0.0.1").split(",")[0].strip()
+
+    device_type = "desktop"
+    device_name = "جهاز كمبيوتر (PC)"
+    browser = "متصفح الويب"
+    os_name = "نظام التشغيل"
+
+    ua_lower = user_agent.lower()
+
+    if "android" in ua_lower:
+        device_type = "mobile"
+        os_name = "Android"
+        if "samsung" in ua_lower:
+            device_name = "موبايل سامسونج (Samsung)"
+        elif "xiaomi" in ua_lower or "redmi" in ua_lower:
+            device_name = "موبايل شاومي (Xiaomi)"
+        elif "oppo" in ua_lower:
+            device_name = "موبايل أوبو (Oppo)"
+        elif "vivo" in ua_lower:
+            device_name = "موبايل فيفو (Vivo)"
+        elif "realme" in ua_lower:
+            device_name = "موبايل ريلمي (Realme)"
+        elif "huawei" in ua_lower:
+            device_name = "موبايل هواوي (Huawei)"
+        else:
+            device_name = "هاتف أندرويد (Android)"
+    elif "iphone" in ua_lower:
+        device_type = "mobile"
+        os_name = "iOS"
+        device_name = "هاتف آيفون (Apple iPhone)"
+    elif "ipad" in ua_lower:
+        device_type = "tablet"
+        os_name = "iPadOS"
+        device_name = "تابلت آيباد (Apple iPad)"
+    elif "tablet" in ua_lower or "sm-t" in ua_lower or "tab" in ua_lower:
+        device_type = "tablet"
+        os_name = "Android Tablet"
+        device_name = "تابلت أندرويد (Tablet)"
+    elif "windows" in ua_lower:
+        device_type = "desktop"
+        os_name = "Windows"
+        if "windows nt 10.0" in ua_lower:
+            os_name = "Windows 10/11"
+        device_name = "جهاز كمبيوتر (Windows PC)"
+    elif "macintosh" in ua_lower or "mac os" in ua_lower:
+        device_type = "desktop"
+        os_name = "macOS"
+        device_name = "جهاز ماك (Apple Mac)"
+    elif "linux" in ua_lower:
+        device_type = "desktop"
+        os_name = "Linux"
+        device_name = "جهاز لينكس (Linux)"
+
+    if "edg/" in ua_lower or "edge" in ua_lower:
+        browser = "Microsoft Edge"
+    elif "samsungbrowser" in ua_lower:
+        browser = "Samsung Internet"
+    elif "opr/" in ua_lower or "opera" in ua_lower:
+        browser = "Opera"
+    elif "chrome" in ua_lower and "safari" in ua_lower:
+        browser = "Google Chrome"
+    elif "safari" in ua_lower and "chrome" not in ua_lower:
+        browser = "Apple Safari"
+    elif "firefox" in ua_lower:
+        browser = "Mozilla Firefox"
+
+    return {
+        "ip_address": ip,
+        "device_type": device_type,
+        "device_name": device_name,
+        "os": os_name,
+        "browser": browser
+    }
+
 
 @app.route("/api/auth/login", methods=["POST"])
 @app.route("/api/cezar/auth/login", methods=["POST"])
 def manager_login():
+    import uuid
     data = request.json or {}
     user = (data.get("username") or "").strip()
     pwd = (data.get("password") or "").strip()
+    device_id = (data.get("device_id") or "").strip() or None
+
     with SessionLocal() as db:
         account = db.query(ManagerAccount).filter(
             func.lower(ManagerAccount.username) == user.lower(),
@@ -2237,11 +2317,141 @@ def manager_login():
         ).first()
         if not account:
             return jsonify({"detail": "اسم المستخدم أو كلمة المرور غير صحيحة"}), 401
+
+        session_token = "sess_" + uuid.uuid4().hex
+        dev_info = get_client_device_info(request)
+
+        new_session = ActiveSession(
+            session_token=session_token,
+            username=account.username,
+            manager_name=account.manager_name or "المدير العام",
+            role=account.role or "admin",
+            device_type=dev_info["device_type"],
+            device_name=dev_info["device_name"],
+            browser=dev_info["browser"],
+            os=dev_info["os"],
+            ip_address=dev_info["ip_address"],
+            device_id=device_id or ("dev_" + uuid.uuid4().hex[:12]),
+            is_active=True,
+            created_at=datetime.utcnow(),
+            last_active_at=datetime.utcnow()
+        )
+        db.add(new_session)
+        db.commit()
+
         return jsonify({
             "status": "success",
+            "session_token": session_token,
+            "device_id": new_session.device_id,
             "username": account.username,
             "manager_name": account.manager_name or "المدير العام",
-            "role": account.role or "admin"
+            "role": account.role or "admin",
+            "device_info": dev_info
+        })
+
+
+@app.route("/api/auth/session-ping", methods=["POST"])
+@app.route("/api/cezar/auth/session-ping", methods=["POST"])
+def session_ping():
+    data = request.get_json(silent=True) or {}
+    token = request.headers.get("X-Session-Token") or data.get("session_token")
+    if not token:
+        return jsonify({"status": "active"}), 200
+
+    with SessionLocal() as db:
+        sess = db.query(ActiveSession).filter(ActiveSession.session_token == token).first()
+        if not sess:
+            return jsonify({"status": "active"}), 200
+
+        if not sess.is_active:
+            return jsonify({
+                "status": "revoked",
+                "detail": "تم إنهاء جلستك من هذا الجهاز وتسجيل الخروج من قبل المشرف"
+            }), 401
+
+        sess.last_active_at = datetime.utcnow()
+        db.commit()
+        return jsonify({
+            "status": "active",
+            "session_id": sess.id,
+            "username": sess.username
+        }), 200
+
+
+@app.route("/api/auth/active-sessions", methods=["GET"])
+@app.route("/api/cezar/auth/active-sessions", methods=["GET"])
+def get_active_sessions():
+    curr_token = request.headers.get("X-Session-Token") or request.args.get("token")
+    cairo_offset = timedelta(hours=2)
+    now = datetime.utcnow()
+
+    with SessionLocal() as db:
+        sessions = db.query(ActiveSession).filter(
+            ActiveSession.is_active == True
+        ).order_by(desc(ActiveSession.last_active_at)).all()
+
+        results = []
+        for s in sessions:
+            idle_seconds = (now - s.last_active_at).total_seconds() if s.last_active_at else 9999
+            is_online = idle_seconds < 180
+            is_current = bool(curr_token and s.session_token == curr_token)
+
+            results.append({
+                "id": s.id,
+                "session_token_masked": (s.session_token[:8] + "..." + s.session_token[-4:]) if s.session_token else "-",
+                "username": s.username,
+                "manager_name": s.manager_name,
+                "role": s.role,
+                "device_type": s.device_type or "desktop",
+                "device_name": s.device_name or "جهاز كمبيوتر",
+                "browser": s.browser or "متصفح",
+                "os": s.os or "نظام تشغيل",
+                "ip_address": s.ip_address or "127.0.0.1",
+                "device_id": s.device_id or "-",
+                "is_current": is_current,
+                "is_online": is_online,
+                "idle_seconds": int(idle_seconds),
+                "created_at": (s.created_at + cairo_offset).strftime("%Y-%m-%d %I:%M %p") if s.created_at else "-",
+                "last_active_at": (s.last_active_at + cairo_offset).strftime("%Y-%m-%d %I:%M %p") if s.last_active_at else "-"
+            })
+
+        return jsonify({
+            "status": "success",
+            "total_active": len(results),
+            "online_count": sum(1 for r in results if r["is_online"]),
+            "sessions": results
+        })
+
+
+@app.route("/api/auth/revoke-session/<int:session_id>", methods=["POST"])
+@app.route("/api/cezar/auth/revoke-session/<int:session_id>", methods=["POST"])
+def revoke_session(session_id):
+    with SessionLocal() as db:
+        sess = db.query(ActiveSession).filter(ActiveSession.id == session_id).first()
+        if not sess:
+            return jsonify({"detail": "الجلسة غير موجودة", "status": "error"}), 404
+        sess.is_active = False
+        db.commit()
+        return jsonify({
+            "status": "success",
+            "message": f"تم إنهاء الجلسة وتسجيل الخروج للجهاز ({sess.device_name}) بنجاح!"
+        })
+
+
+@app.route("/api/auth/revoke-all-other-sessions", methods=["POST"])
+@app.route("/api/cezar/auth/revoke-all-other-sessions", methods=["POST"])
+def revoke_all_other_sessions():
+    curr_token = request.headers.get("X-Session-Token") or (request.get_json(silent=True) or {}).get("session_token")
+    with SessionLocal() as db:
+        query = db.query(ActiveSession).filter(ActiveSession.is_active == True)
+        if curr_token:
+            query = query.filter(ActiveSession.session_token != curr_token)
+        count = query.update({ActiveSession.is_active: False}, synchronize_session=False)
+        db.commit()
+        return jsonify({
+            "status": "success",
+            "message": f"تم إنهاء وطرد {count} جهاز متصل بنجاح، والإبقاء على جهازك الحالي فقط!",
+            "revoked_count": count
         })
 
 

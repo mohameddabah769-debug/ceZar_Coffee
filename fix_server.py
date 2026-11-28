@@ -61,7 +61,8 @@ from app.models import (
     MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation,
     WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee,
     SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig,
-    InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog
+    InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog,
+    ActiveSession
 )
 from app.seed import seed_menu, seed_recipes
 
