@@ -11019,7 +11019,28 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
             return devId;
         }
 
+        var sessionUnloadListenerAttached = false;
+
+        function notifySessionOfflineBeacon() {
+            const token = localStorage.getItem('cezar_session_token') || sessionStorage.getItem('cezar_manager_token') || '';
+            if (!token || !navigator.sendBeacon) return;
+            try {
+                const blob = new Blob([JSON.stringify({ session_token: token })], { type: 'application/json' });
+                navigator.sendBeacon('/api/auth/session-offline', blob);
+            } catch(e) {}
+        }
+
         function startSessionHeartbeat() {
+            if (!sessionUnloadListenerAttached) {
+                sessionUnloadListenerAttached = true;
+                window.addEventListener('pagehide', notifySessionOfflineBeacon);
+                window.addEventListener('beforeunload', notifySessionOfflineBeacon);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        pingSessionHeartbeat();
+                    }
+                });
+            }
             if (!sessionHeartbeatTimer) {
                 pingSessionHeartbeat();
                 sessionHeartbeatTimer = setInterval(pingSessionHeartbeat, 15000); // كل 15 ثانية للتحديث الحي

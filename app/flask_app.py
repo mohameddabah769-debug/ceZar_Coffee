@@ -2440,7 +2440,7 @@ def session_ping():
         active_list = db.query(ActiveSession).filter(ActiveSession.is_active == True).all()
         online_count = sum(
             1 for a in active_list
-            if a.last_active_at and (now - a.last_active_at).total_seconds() < 90
+            if a.last_active_at and (now - a.last_active_at).total_seconds() < 35
         )
 
         resp = {
@@ -2454,6 +2454,33 @@ def session_ping():
             resp["new_session_token"] = new_session_token
             resp["device_id"] = sess.device_id
         return jsonify(resp), 200
+
+
+@app.route("/api/auth/session-offline", methods=["POST"])
+@app.route("/api/cezar/auth/session-offline", methods=["POST"])
+def session_mark_offline():
+    """يُستدعى تلقائياً عبر sendBeacon لحظة إغلاق المتصفح أو التبويب لتحويل الجهاز إلى أوفلاين فوراً."""
+    import json as _json
+    data = request.get_json(silent=True) or {}
+    if not data and request.data:
+        try:
+            data = _json.loads(request.data.decode("utf-8"))
+        except Exception:
+            data = {}
+    token = request.headers.get("X-Session-Token") or data.get("session_token")
+    if not token:
+        return jsonify({"status": "ok"}), 200
+
+    with SessionLocal() as db:
+        sess = db.query(ActiveSession).filter(
+            ActiveSession.session_token == token,
+            ActiveSession.is_active == True
+        ).first()
+        if sess:
+            # نُرجع وقت آخر نشاط 90 ثانية للخلف ليظهر فوراً كـ أوفلاين مع بقاء الجلسة صالحة لو فتح المتصفح مجدداً
+            sess.last_active_at = datetime.utcnow() - timedelta(seconds=90)
+            db.commit()
+    return jsonify({"status": "offline"}), 200
 
 
 @app.route("/api/auth/active-sessions", methods=["GET"])
@@ -2478,10 +2505,10 @@ def get_active_sessions():
             if not s.is_active:
                 status_code = "ended"
                 is_online = False
-            elif idle_seconds < 90:
+            elif idle_seconds < 35:
                 status_code = "online"
                 is_online = True
-            elif idle_seconds < 300:
+            elif idle_seconds < 60:
                 status_code = "idle"
                 is_online = False
             else:
