@@ -875,8 +875,8 @@
     <audio id="audioWaiter" src="/static/sounds/alert.wav" preload="auto"></audio>
     <audio id="audioBill" src="/static/sounds/bell.wav" preload="auto"></audio>
 
-    <!-- Top Audio Unlock Banner -->
-    <div class="audio-unlock-banner" id="audioUnlockBanner" onclick="unlockAudioManual()">
+    <!-- Top Audio Unlock Banner (shown only once if sound was never enabled) -->
+    <div class="audio-unlock-banner" id="audioUnlockBanner" style="display: none;" onclick="unlockAudioManual()">
         <i class="fa-solid fa-volume-high fa-beat"></i>
         <span>اضغط هنا لتفعيل واختبار صوت جرس التنبيه للأوردرات الجديدة فورياً</span>
     </div>
@@ -4794,6 +4794,7 @@
                 localStorage.setItem('cezar_audio_prompt_dismissed', 'true');
                 localStorage.setItem('cezar_sound_enabled', 'true');
                 soundAlertsEnabled = true;
+                if (typeof saveSoundUserSetting === 'function') saveSoundUserSetting(true, true);
                 if (typeof applySoundButtonUI === 'function') applySoundButtonUI();
                 const banner = document.getElementById('audioUnlockBanner');
                 if (banner) {
@@ -5277,19 +5278,27 @@
                 newOrdersList.forEach(o => { window._prevOrdersMap[o.id] = o.status; });
     
 
-                // Unified active/live orders calculation from the exact same orders array
+                // Unified active/live orders calculation from the exact same /api/orders query
                 const nonCancelledOrders = allOrders.filter(o => o.status !== 'ملغي');
                 const activeOrders = nonCancelledOrders.filter(o =>
-                    ['جديد', 'جاري التحضير', 'قيد التحضير', 'نداء ويتر'].includes(o.status) ||
-                    (o.status && o.status.startsWith('طلب حساب'))
+                    o.status !== 'تمت التسوية' &&
+                    o.status !== 'تم التوصيل' &&
+                    !(o.status === 'تم التقديم' && (o.table_number || 0) === 0)
                 );
+                const unifiedActiveCount = (data.stats && data.stats.active_orders !== undefined)
+                    ? data.stats.active_orders
+                    : activeOrders.length;
 
-                // Stats (today's orders count for statTotalOrders, unified active count for pending)
+                // Stats (today's orders count for statTotalOrders, unified active count for pending & badge)
                 const todayOrdCnt = (data.stats.today_orders !== undefined ? data.stats.today_orders : data.stats.total_orders) || 0;
                 document.getElementById('statTotalOrders').textContent = todayOrdCnt;
                 document.getElementById('statTotalSales').textContent = (data.stats.total_sales || 0) + ' ج';
-                document.getElementById('statPendingOrders').textContent = activeOrders.length;
-                document.getElementById('ordersCountBadge').textContent = activeOrders.length;
+                document.getElementById('statPendingOrders').textContent = unifiedActiveCount;
+                document.getElementById('ordersCountBadge').textContent = unifiedActiveCount;
+                if (data.stats && data.stats.occupied_tables !== undefined && document.getElementById('statOccupiedTables')) {
+                    const totTables = (typeof currentOwnerSettings !== 'undefined' && currentOwnerSettings.tables_count) ? currentOwnerSettings.tables_count : 25;
+                    document.getElementById('statOccupiedTables').textContent = `${data.stats.occupied_tables} / ${totTables}`;
+                }
 
                 // Pill Counts (from same non-cancelled source)
                 const hallOrders = nonCancelledOrders.filter(o => (o.order_type === 'صالة' || !o.order_type) && o.table_number > 0);
@@ -8576,11 +8585,63 @@
             }
         }
 
+        function saveSoundUserSetting(enabled, dismissed) {
+            try {
+                localStorage.setItem('cezar_sound_enabled', enabled ? 'true' : 'false');
+                if (dismissed) localStorage.setItem('cezar_audio_prompt_dismissed', 'true');
+                fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        settings: {
+                            sound_alerts_enabled: enabled ? 'true' : 'false',
+                            sound_banner_dismissed: dismissed ? 'true' : 'false'
+                        }
+                    })
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        function silentUnlockAudioOnFirstGesture() {
+            let unlocked = false;
+            const doSilentUnlock = () => {
+                if (unlocked) return;
+                unlocked = true;
+                try {
+                    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtxClass) {
+                        if (!globalAudioCtx) globalAudioCtx = new AudioCtxClass();
+                        if (globalAudioCtx.state === 'suspended') globalAudioCtx.resume().catch(() => {});
+                    }
+                    ['audioNewOrder', 'audioWaiter', 'audioBill'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) {
+                            el.muted = true;
+                            const pr = el.play();
+                            if (pr && typeof pr.then === 'function') {
+                                pr.then(() => { el.pause(); el.currentTime = 0; el.muted = false; }).catch(() => { el.muted = false; });
+                            } else {
+                                el.muted = false;
+                            }
+                        }
+                    });
+                } catch (e) {}
+            };
+            ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
+                document.addEventListener(evt, doSilentUnlock, { once: true, capture: true, passive: true });
+            });
+        }
+
         (function initSavedSoundAndBannerState() {
             applySoundButtonUI();
-            if (localStorage.getItem('cezar_audio_prompt_dismissed') === 'true') {
-                const banner = document.getElementById('audioUnlockBanner');
-                if (banner) banner.style.display = 'none';
+            const dismissed = (localStorage.getItem('cezar_audio_prompt_dismissed') === 'true');
+            const explicitlyDisabled = (localStorage.getItem('cezar_sound_enabled') === 'false');
+            const banner = document.getElementById('audioUnlockBanner');
+            if (banner) {
+                banner.style.display = (!dismissed && !explicitlyDisabled) ? 'block' : 'none';
+            }
+            if (soundAlertsEnabled) {
+                silentUnlockAudioOnFirstGesture();
             }
         })();
 
@@ -8664,12 +8725,12 @@
 
         function toggleAudioAlerts() {
             soundAlertsEnabled = !soundAlertsEnabled;
-            localStorage.setItem('cezar_sound_enabled', soundAlertsEnabled ? 'true' : 'false');
-            localStorage.setItem('cezar_audio_prompt_dismissed', 'true');
+            saveSoundUserSetting(soundAlertsEnabled, true);
             const banner = document.getElementById('audioUnlockBanner');
             if (banner) banner.style.display = 'none';
             applySoundButtonUI();
             if (soundAlertsEnabled) {
+                silentUnlockAudioOnFirstGesture();
                 playChimeSound('order');
             }
         }
@@ -10898,6 +10959,17 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                     if (document.getElementById('setSmtpPort')) document.getElementById('setSmtpPort').value = currentOwnerSettings.smtp_port || '587';
                     if (document.getElementById('setSmtpUser')) document.getElementById('setSmtpUser').value = currentOwnerSettings.smtp_user || '';
                     if (document.getElementById('setSmtpPassword')) document.getElementById('setSmtpPassword').value = currentOwnerSettings.smtp_password || '';
+
+                    if (currentOwnerSettings.sound_alerts_enabled !== undefined && localStorage.getItem('cezar_sound_enabled') === null) {
+                        soundAlertsEnabled = (currentOwnerSettings.sound_alerts_enabled !== 'false');
+                        localStorage.setItem('cezar_sound_enabled', soundAlertsEnabled ? 'true' : 'false');
+                        applySoundButtonUI();
+                    }
+                    if (currentOwnerSettings.sound_banner_dismissed === 'true') {
+                        localStorage.setItem('cezar_audio_prompt_dismissed', 'true');
+                        const banner = document.getElementById('audioUnlockBanner');
+                        if (banner) banner.style.display = 'none';
+                    }
 
                     updateLiveReceiptPreview();
                 }

@@ -831,21 +831,30 @@ def get_orders():
             query = query.filter(TableOrder.order_type == order_type.strip())
         orders = query.order_by(desc(TableOrder.created_at)).limit(100).all()
 
-        # توحيد مصدر البيانات: العداد والكروت والقائمة تعتمد على نفس الاستعلام (orders)
-        active_statuses = {"جديد", "جاري التحضير", "قيد التحضير", "نداء ويتر"}
+        # توحيد مصدر البيانات: العداد والكروت والجدول والترابيزات تعتمد على نفس الاستعلام (orders)
+        import re
+        settled_or_cancelled = {"ملغي", "تمت التسوية", "تم التوصيل"}
         active_orders_list = [
             o for o in orders
-            if o.status != "ملغي" and (o.status in active_statuses or (o.status or "").startswith("طلب حساب"))
+            if o.status not in settled_or_cancelled
+            and not (o.status == "تم التقديم" and (o.table_number or 0) == 0)
         ]
         delivered_orders_list = [
             o for o in orders
             if o.status in ("تم التقديم", "تمت التسوية", "تم التوصيل")
         ]
         non_cancelled_orders = [o for o in orders if o.status != "ملغي"]
+        occupied_table_nums = {
+            o.table_number for o in non_cancelled_orders
+            if o.status != "تمت التسوية"
+            and (o.order_type == "صالة" or not o.order_type)
+            and (o.table_number or 0) > 0
+        }
 
         total_orders = len(non_cancelled_orders)
         delivered_count = len(delivered_orders_list)
         pending_count = len(active_orders_list)
+        occupied_tables_count = len(occupied_table_nums)
 
         # Calculate Today's Sales (Cairo UTC+2)
         cairo_now = datetime.utcnow() + timedelta(hours=2)
@@ -897,7 +906,8 @@ def get_orders():
                 "shift_sales": round(shift_sales, 2),
                 "pending_orders": pending_count,
                 "delivered_orders": delivered_count,
-                "active_orders": pending_count
+                "active_orders": pending_count,
+                "occupied_tables": occupied_tables_count
             },
             "orders": [
                 {
@@ -905,7 +915,12 @@ def get_orders():
                     "table_number": o.table_number or 0,
                     "order_type": o.order_type or "صالة",
                     "items_summary": o.items_summary,
-                    "total_price": o.total_price,
+                    "total_price": (
+                        float(m.group(1))
+                        if (float(o.total_price or 0) == 0 and (o.status or "").startswith("طلب حساب")
+                            and (m := re.search(r"الإجمالي المطلوب تحصيله:\s*([0-9]+(?:\.[0-9]+)?)", o.items_summary or "")))
+                        else float(o.total_price or 0)
+                    ),
                     "discount_amount": o.discount_amount or 0.0,
                     "promo_code": o.promo_code or "",
                     "payment_method": o.payment_method or "كاش",
@@ -1587,7 +1602,7 @@ def request_bill_endpoint():
             table_number=table_num,
             order_type="صالة",
             items_summary=summary,
-            total_price=0.0,
+            total_price=round(float(total_bill or 0.0), 2),
             payment_method=method,
             customer_name=f"ترابيزة {table_num}",
             status=f"طلب حساب ({method})"
