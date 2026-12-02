@@ -31,6 +31,27 @@
             background-color: #F4EFEA;
             color: #333;
             padding: 20px;
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .no-print-bar {
+                padding: 12px !important;
+            }
+            .no-print-bar * {
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
+            #qrHostInput {
+                width: 150px !important;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr !important;
+            }
         }
 
         /* Top Action Bar (Hidden in Print) */
@@ -359,7 +380,7 @@
 
             <div style="background: rgba(255,255,255,0.12); padding: 5px 12px; border-radius: 12px; display: flex; align-items: center; gap: 8px;">
                 <label style="font-size: 12px; font-weight: 800; color: var(--cezar-gold);"><i class="fa-solid fa-link"></i> الرابط:</label>
-                <input id="qrHostInput" type="text" style="padding: 5px 10px; border-radius: 8px; border: none; font-size: 12px; direction: ltr; font-weight: bold; width: 220px;" placeholder="https://Deboo.pythonanywhere.com">
+                <input id="qrHostInput" type="text" style="padding: 5px 10px; border-radius: 8px; border: none; font-size: 12px; direction: ltr; font-weight: bold; width: 220px;" placeholder="https://deboo.pythonanywhere.com">
                 <button onclick="renderAllCards()" style="background: var(--cezar-orange); color: white; border: none; padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: bold;">تطبيق</button>
             </div>
 
@@ -387,10 +408,10 @@
             const hostInput = document.getElementById('qrHostInput');
             const filterVal = document.getElementById('tableFilterSelect')?.value || 'all';
 
-            let baseUrl = hostInput && hostInput.value.trim() ? hostInput.value.trim().replace(/\/$/, '') : window.location.origin;
+            let baseUrl = hostInput && hostInput.value.trim() ? hostInput.value.trim().replace(/\/$/, '').toLowerCase() : window.location.origin.toLowerCase();
             if (baseUrl.includes('127.0.0.1') || baseUrl.includes('localhost')) {
                 if (hostInput && !hostInput.value.trim()) {
-                    baseUrl = 'https://Deboo.pythonanywhere.com';
+                    baseUrl = 'https://deboo.pythonanywhere.com';
                     hostInput.value = baseUrl;
                 }
             }
@@ -404,7 +425,7 @@
                 card.className = 'table-card';
 
                 const fullMenuUrl = `${baseUrl}/menu?table=${t}`;
-                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=8&data=${encodeURIComponent(fullMenuUrl)}`;
+                const qrUrl = `/api/qr-image?table=${t}&data=${encodeURIComponent(fullMenuUrl)}`;
 
                 card.innerHTML = `
                     <div class="card-top-decoration"></div>
@@ -434,14 +455,9 @@
                         </p>
                         <div class="card-footer">ceZar COFFEE • Luxury Coffee Experience</div>
 
-                        <!-- Developer Footprint (بصمة المطور كما في الفاتورة) -->
-                        <div class="card-dev-footprint">
-                            <div class="footprint-brand">🏢 Sanad Digital | سند لتطوير البرمجيات</div>
-                            <div class="footprint-author">تم تطوير وبرمجة النظام: م/ محمد الدباح</div>
-                            <div class="footprint-service">لحلول إدارة المطاعم والكافيهات الذكية</div>
-                            <div class="footprint-phone">
-                                <span>📱 واتساب / اتصال:</span> <strong>01501084747</strong>
-                            </div>
+                        <!-- Developer Footprint (سطر واحد صغير أسفل الكارت) -->
+                        <div class="card-dev-footprint" style="font-size: 9px; color: #78716C; padding: 3px 6px; margin-top: 4px; border: none; background: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            برمجة: م/ محمد الدباح • Sanad Digital • 01501084747
                         </div>
                     </div>
                 `;

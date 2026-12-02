@@ -17,11 +17,11 @@ from sqlalchemy.exc import OperationalError as SAOperationalError
 
 try:
     from .database import engine, Base, SessionLocal
-    from .models import MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog, ActiveSession
+    from .models import MenuItem, TableOrder, OrderItem, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog, ActiveSession
     from .seed import seed_menu
 except ImportError:
     from database import engine, Base, SessionLocal
-    from models import MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog, ActiveSession
+    from models import MenuItem, TableOrder, OrderItem, ManagerAccount, Shift, Expense, Reservation, WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee, SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig, InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog, ActiveSession
     from seed import seed_menu
 
 Base.metadata.create_all(bind=engine)
@@ -42,6 +42,22 @@ def auto_migrate_columns():
         ]
         try:
             conn.execute(text("ALTER TABLE menu_items ADD COLUMN cost_price FLOAT DEFAULT 0.0"))
+            conn.commit()
+        except Exception:
+            pass
+        try:
+            conn.execute(text("ALTER TABLE menu_items ADD COLUMN dine_in_price FLOAT DEFAULT 0.0"))
+            conn.commit()
+        except Exception:
+            pass
+        try:
+            conn.execute(text("ALTER TABLE menu_items ADD COLUMN takeaway_price FLOAT DEFAULT 0.0"))
+            conn.commit()
+        except Exception:
+            pass
+        try:
+            conn.execute(text("UPDATE menu_items SET dine_in_price = price WHERE dine_in_price IS NULL OR (dine_in_price = 0 AND price > 0)"))
+            conn.execute(text("UPDATE menu_items SET takeaway_price = price WHERE takeaway_price IS NULL OR (takeaway_price = 0 AND price > 0)"))
             conn.commit()
         except Exception:
             pass
@@ -249,6 +265,49 @@ def get_qr_cards_page():
     return Response("<h2>جاري تحميل كروت الـ QR للترابيزات...</h2>", mimetype="text/html; charset=utf-8")
 
 
+@app.route("/api/qr-image", methods=["GET"])
+@app.route("/api/cezar/qr-image", methods=["GET"])
+def generate_local_qr_image():
+    """توليد وحفظ صور الـ QR محلياً باستخدام مكتبة qrcode بدون الاعتماد على أي خدمة خارجية."""
+    import hashlib
+    import qrcode
+    from flask import send_file
+
+    raw_data = (request.args.get("data") or "").strip()
+    table_num = (request.args.get("table") or "0").strip()
+    if not raw_data:
+        raw_data = f"https://deboo.pythonanywhere.com/menu?table={table_num}"
+
+    # Ensure domain part is lowercase
+    if "://" in raw_data:
+        scheme, rest = raw_data.split("://", 1)
+        if "/" in rest:
+            host, path = rest.split("/", 1)
+            raw_data = f"{scheme.lower()}://{host.lower()}/{path}"
+        else:
+            raw_data = f"{scheme.lower()}://{rest.lower()}"
+
+    qr_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "qr_codes")
+    os.makedirs(qr_dir, exist_ok=True)
+    digest = hashlib.sha256(raw_data.encode("utf-8")).hexdigest()[:12]
+    filename = f"table_{table_num}_{digest}.png"
+    file_path = os.path.join(qr_dir, filename)
+
+    if not os.path.exists(file_path):
+        qr = qrcode.QRCode(
+            version=None,
+            error_correction=qrcode.constants.ERROR_CORRECT_M,
+            box_size=8,
+            border=2,
+        )
+        qr.add_data(raw_data)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="#1A0E09", back_color="white")
+        img.save(file_path)
+
+    return send_file(file_path, mimetype="image/png")
+
+
 @app.route("/card")
 @app.route("/business-card")
 def get_business_card_page():
@@ -278,15 +337,88 @@ def get_menu_items():
         items = query.order_by(MenuItem.category, MenuItem.price).all()
         grouped = {}
         for item in items:
+            d_price = float(item.dine_in_price if item.dine_in_price is not None else item.price or 0.0)
+            t_price = float(item.takeaway_price if item.takeaway_price is not None else item.price or 0.0)
             grouped.setdefault(item.category, []).append({
                 "id": item.id,
                 "name": item.name,
                 "category": item.category,
-                "price": item.price,
+                "price": d_price if item.category != "تيك أواي" else t_price,
+                "dine_in_price": d_price,
+                "takeaway_price": t_price,
                 "description": item.description or "",
                 "is_available": item.is_available
             })
         return jsonify({"categories": grouped, "total_count": len(items)})
+
+
+def _is_owner_request(req):
+    role = (req.headers.get("X-User-Role") or "").strip().lower()
+    if not role and req.is_json:
+        role = str((req.get_json(silent=True) or {}).get("role") or "").strip().lower()
+    if not role:
+        role = str(req.args.get("role") or "").strip().lower()
+    return role == "admin"
+
+
+@app.route("/api/owner/dual-prices", methods=["GET", "POST"])
+@app.route("/api/cezar/owner/dual-prices", methods=["GET", "POST"])
+def owner_dual_prices():
+    if not _is_owner_request(request):
+        return jsonify({"status": "error", "detail": "صلاحية المالك فقط مطلوبة لتعديل أسعار المنيو"}), 403
+
+    with SessionLocal() as db:
+        if request.method == "GET":
+            items = db.query(MenuItem).filter(
+                MenuItem.category != "تيك أواي"
+            ).order_by(MenuItem.category, MenuItem.name).all()
+            return jsonify({
+                "status": "success",
+                "total_count": len(items),
+                "items": [
+                    {
+                        "id": m.id,
+                        "name": m.name,
+                        "category": m.category,
+                        "dine_in_price": float(m.dine_in_price if m.dine_in_price is not None else m.price or 0.0),
+                        "takeaway_price": float(m.takeaway_price if m.takeaway_price is not None else m.price or 0.0),
+                        "cost_price": float(m.cost_price or 0.0),
+                        "is_available": bool(m.is_available),
+                    }
+                    for m in items
+                ],
+            })
+
+        data = request.get_json(silent=True) or {}
+        updates = data.get("items") or []
+        if not updates:
+            return jsonify({"status": "error", "detail": "لا توجد أسعار مرسلة للحفظ"}), 400
+
+        updated_count = 0
+        for row in updates:
+            item_id = row.get("id")
+            if item_id is None:
+                continue
+            m = db.query(MenuItem).filter(MenuItem.id == int(item_id)).first()
+            if not m:
+                continue
+            try:
+                d_val = max(0.0, float(row.get("dine_in_price", m.dine_in_price or m.price or 0.0)))
+                t_val = max(0.0, float(row.get("takeaway_price", m.takeaway_price or m.price or 0.0)))
+            except (TypeError, ValueError):
+                return jsonify({"status": "error", "detail": f"قيمة سعر غير صالحة للصنف {m.name}"}), 400
+
+            m.dine_in_price = d_val
+            m.takeaway_price = t_val
+            m.price = d_val
+            updated_count += 1
+
+        db.commit()
+        return jsonify({
+            "status": "success",
+            "updated_count": updated_count,
+            "message": f"تم حفظ أسعار الصالة والتيك أواي لـ {updated_count} صنف بنجاح!"
+        })
 
 
 @app.route("/api/menu-items", methods=["POST"])
@@ -296,6 +428,8 @@ def add_menu_item():
     name = (data.get("name") or "").strip()
     category = (data.get("category") or "").strip()
     price = float(data.get("price") or 0.0)
+    dine_in_price = float(data["dine_in_price"]) if data.get("dine_in_price") is not None else price
+    takeaway_price = float(data["takeaway_price"]) if data.get("takeaway_price") is not None else price
     if not name or not category:
         return jsonify({"detail": "الاسم والنوع مطلوبان"}), 400
 
@@ -303,7 +437,9 @@ def add_menu_item():
         new_item = MenuItem(
             name=name,
             category=category,
-            price=price,
+            price=dine_in_price,
+            dine_in_price=dine_in_price,
+            takeaway_price=takeaway_price,
             description=data.get("description"),
             is_available=data.get("is_available", True)
         )
@@ -315,7 +451,9 @@ def add_menu_item():
                     db.add(MenuItem(
                         name=name,
                         category="تيك أواي",
-                        price=0.0,
+                        price=takeaway_price,
+                        dine_in_price=dine_in_price,
+                        takeaway_price=takeaway_price,
                         cost_price=new_item.cost_price or 0.0,
                         description=f"سفري / تيك أواي - {new_item.description or ''}".strip(),
                         is_available=True
@@ -324,7 +462,7 @@ def add_menu_item():
                 pass
         db.commit()
         db.refresh(new_item)
-        return jsonify({"status": "success", "item": {"id": new_item.id, "name": new_item.name}})
+        return jsonify({"status": "success", "item": {"id": new_item.id, "name": new_item.name, "dine_in_price": new_item.dine_in_price, "takeaway_price": new_item.takeaway_price}})
 
 
 @app.route("/api/menu-items/sync-takeaway", methods=["POST"])
@@ -379,7 +517,15 @@ def update_menu_item(item_id):
         if "category" in data and data["category"] is not None:
             item.category = data["category"].strip()
         if "price" in data and data["price"] is not None:
-            item.price = float(data["price"])
+            p_val = float(data["price"])
+            item.price = p_val
+            item.dine_in_price = p_val
+        if "dine_in_price" in data and data["dine_in_price"] is not None:
+            d_val = float(data["dine_in_price"])
+            item.dine_in_price = d_val
+            item.price = d_val
+        if "takeaway_price" in data and data["takeaway_price"] is not None:
+            item.takeaway_price = float(data["takeaway_price"])
         if "description" in data:
             item.description = data["description"]
         if "is_available" in data and data["is_available"] is not None:
@@ -469,6 +615,60 @@ def deduct_inventory_for_order(items, db, order_type="صالة"):
     except Exception as e:
         print(f"Auto-deduct warning: {e}")
 
+def _resolve_order_lines(db, items, order_type="صالة"):
+    """تحسب أسعار الأصناف حسب نوع الطلب (صالة / تيك أواي) وتجهز بيانات سطور الطلب لحفظ السعر وقت البيع."""
+    price_type = "takeaway" if order_type == "تيك أواي" else "dine_in"
+    lines = []
+    resolved_rows = []
+    items_total = 0.0
+
+    for item in items:
+        q = int(item.get("quantity") or 1)
+        item_id = item.get("id")
+        item_name = (item.get("name") or "").strip()
+
+        menu_obj = None
+        if item_id is not None:
+            try:
+                menu_obj = db.query(MenuItem).filter(MenuItem.id == int(item_id)).first()
+            except Exception:
+                menu_obj = None
+        if not menu_obj and item_name:
+            menu_obj = db.query(MenuItem).filter(
+                MenuItem.name == item_name,
+                MenuItem.category != "تيك أواي"
+            ).first() or db.query(MenuItem).filter(MenuItem.name == item_name).first()
+
+        if menu_obj:
+            db_price = (
+                float(menu_obj.takeaway_price if menu_obj.takeaway_price is not None else menu_obj.price or 0.0)
+                if price_type == "takeaway"
+                else float(menu_obj.dine_in_price if menu_obj.dine_in_price is not None else menu_obj.price or 0.0)
+            )
+            p = db_price if db_price > 0 else float(item.get("price") or 0.0)
+            resolved_name = item_name or menu_obj.name
+            resolved_id = menu_obj.id
+        else:
+            p = float(item.get("price") or 0.0)
+            resolved_name = item_name or "صنف"
+            resolved_id = None
+
+        sub = round(p * q, 2)
+        items_total += sub
+        cust = f" [{item.get('customization')}]" if item.get("customization") else ""
+        lines.append(f"- {q}x {resolved_name}{cust}: {sub:g} ج")
+        resolved_rows.append({
+            "menu_item_id": resolved_id,
+            "item_name": resolved_name,
+            "quantity": q,
+            "unit_price": p,
+            "line_total": sub,
+            "price_type": price_type,
+        })
+
+    return lines, round(items_total, 2), resolved_rows
+
+
 @app.route("/api/orders", methods=["POST"])
 @app.route("/api/cezar/orders", methods=["POST"])
 @db_retry(max_retries=3, delay=0.4)
@@ -479,21 +679,13 @@ def create_table_order():
     if not items:
         return jsonify({"detail": "السلة فارغة، برجاء اختيار مشروب أولاً"}), 400
 
-    lines = []
-    items_total = 0.0
-    for item in items:
-        p = float(item.get("price") or 0.0)
-        q = int(item.get("quantity") or 1)
-        sub = p * q
-        items_total += sub
-        cust = f" [{item.get('customization')}]" if item.get("customization") else ""
-        lines.append(f"- {q}x {item.get('name')}{cust}: {sub:g} ج")
-
     promo_code = data.get("promo_code")
     discount = 0.0
 
     with SessionLocal() as db:
         try:
+            lines, items_total, resolved_rows = _resolve_order_lines(db, items, order_type="صالة")
+
             if promo_code:
                 promo = db.query(PromoCode).filter(PromoCode.code == promo_code.strip().upper(), PromoCode.is_active.is_(True)).first()
                 if promo and items_total >= (promo.min_order_value or 0.0):
@@ -524,6 +716,10 @@ def create_table_order():
                 shift_id=shift_id
             )
             db.add(order)
+            db.flush()
+            for row in resolved_rows:
+                db.add(OrderItem(order_id=order.id, **row))
+
             if current_shift:
                 current_shift.total_sales += grand_total
                 current_shift.cash_sales += grand_total
@@ -554,23 +750,15 @@ def create_pos_direct_order():
 
     order_type = data.get("order_type") or "صالة"
     table_num = int(data.get("table_number") or 0) if order_type == "صالة" else 0
-    lines = []
-    items_total = 0.0
-    for item in items:
-        p = float(item.get("price") or 0.0)
-        q = int(item.get("quantity") or 1)
-        sub = p * q
-        items_total += sub
-        cust = f" [{item.get('customization')}]" if item.get("customization") else ""
-        lines.append(f"- {q}x {item.get('name')}{cust}: {sub:g} ج")
-
     delivery_fee = float(data.get("delivery_fee") or 0.0) if order_type == "دليفري" else 0.0
     discount = float(data.get("discount_amount") or 0.0)
-    grand_total = max(0.0, items_total + delivery_fee - discount)
-    items_summary = "\n".join(lines)
     payment_method = data.get("payment_method") or "كاش"
 
     with SessionLocal() as db:
+        lines, items_total, resolved_rows = _resolve_order_lines(db, items, order_type=order_type)
+        grand_total = max(0.0, items_total + delivery_fee - discount)
+        items_summary = "\n".join(lines)
+
         current_shift = db.query(Shift).filter(Shift.status == "مفتوح").first()
         shift_id = current_shift.id if current_shift else None
 
@@ -594,6 +782,10 @@ def create_pos_direct_order():
             delivery_status="قيد التجهيز" if order_type == "دليفري" else None
         )
         db.add(order)
+        db.flush()
+        for row in resolved_rows:
+            db.add(OrderItem(order_id=order.id, **row))
+
         if current_shift:
             current_shift.total_sales = (current_shift.total_sales or 0.0) + grand_total
             if payment_method == "فيزا":
@@ -617,16 +809,43 @@ def create_pos_direct_order():
 def get_orders():
     order_type = request.args.get("order_type")
     with SessionLocal() as db:
+        # مزامنة أي طلب مسجل في سجل الإلغاء (VoidAuditLog) كـ "إلغاء أوردر كامل" ليصبح ملغياً ولا يظهر كنشط
+        voided_ids = {
+            v.order_id for v in db.query(VoidAuditLog).filter(
+                VoidAuditLog.action_type == "إلغاء أوردر كامل",
+                VoidAuditLog.order_id.isnot(None)
+            ).all()
+        }
+        if voided_ids:
+            stale_voided = db.query(TableOrder).filter(
+                TableOrder.id.in_(voided_ids),
+                TableOrder.status != "ملغي"
+            ).all()
+            if stale_voided:
+                for so in stale_voided:
+                    so.status = "ملغي"
+                db.commit()
+
         query = db.query(TableOrder)
         if order_type and order_type.strip():
             query = query.filter(TableOrder.order_type == order_type.strip())
         orders = query.order_by(desc(TableOrder.created_at)).limit(100).all()
 
-        total_orders = db.query(TableOrder).count()
-        delivered_count = db.query(TableOrder).filter(TableOrder.status.in_(["تم التقديم", "تمت التسوية", "تم التوصيل"])).count()
-        pending_count = db.query(TableOrder).filter(
-            TableOrder.status.in_(["جديد", "جاري التحضير", "قيد التحضير", "نداء ويتر"]) | TableOrder.status.like("طلب حساب%")
-        ).count()
+        # توحيد مصدر البيانات: العداد والكروت والقائمة تعتمد على نفس الاستعلام (orders)
+        active_statuses = {"جديد", "جاري التحضير", "قيد التحضير", "نداء ويتر"}
+        active_orders_list = [
+            o for o in orders
+            if o.status != "ملغي" and (o.status in active_statuses or (o.status or "").startswith("طلب حساب"))
+        ]
+        delivered_orders_list = [
+            o for o in orders
+            if o.status in ("تم التقديم", "تمت التسوية", "تم التوصيل")
+        ]
+        non_cancelled_orders = [o for o in orders if o.status != "ملغي"]
+
+        total_orders = len(non_cancelled_orders)
+        delivered_count = len(delivered_orders_list)
+        pending_count = len(active_orders_list)
 
         # Calculate Today's Sales (Cairo UTC+2)
         cairo_now = datetime.utcnow() + timedelta(hours=2)
@@ -669,8 +888,9 @@ def get_orders():
 
         return jsonify({
             "stats": {
-                "total_orders": total_orders,
+                "total_orders": today_orders_count,
                 "today_orders": today_orders_count,
+                "all_time_orders": total_orders,
                 "total_sales": round(today_sales, 2),  # Linked directly to "مبيعات اليوم" stat card!
                 "today_sales": round(today_sales, 2),
                 "all_time_sales": round(all_time_sales, 2),
@@ -1051,6 +1271,163 @@ def merge_tables():
         })
 
 
+@app.route("/api/orders/<int:order_id>/move-table", methods=["POST"])
+@app.route("/api/cezar/orders/<int:order_id>/move-table", methods=["POST"])
+def move_single_order_to_table(order_id):
+    data = request.get_json() or {}
+    to_table = int(data.get("to_table") or 0)
+    if to_table <= 0:
+        return jsonify({"detail": "رقم الترابيزة الهدف غير صالح"}), 400
+
+    with SessionLocal() as db:
+        order = db.query(TableOrder).filter(TableOrder.id == order_id).first()
+        if not order:
+            return jsonify({"detail": "الطلب غير موجود"}), 404
+        if order.status in ["ملغي", "تمت التسوية"]:
+            return jsonify({"detail": "لا يمكن نقل طلب منتهي أو ملغي"}), 400
+
+        old_table = order.table_number
+        order.table_number = to_table
+        order.order_type = "صالة"
+        if not order.customer_name or "ترابيزة" in order.customer_name or order.customer_name == "عميل تيك أواي":
+            order.customer_name = f"ترابيزة {to_table}"
+        db.commit()
+        return jsonify({
+            "status": "success",
+            "message": f"تم نقل الطلب #{order.id} من ترابيزة {old_table} إلى ترابيزة {to_table} بدون إعادة إدخال!",
+            "order_id": order.id,
+            "to_table": to_table
+        })
+
+
+@app.route("/api/tables/<int:table_number>/split-bill", methods=["POST"])
+@app.route("/api/cezar/tables/<int:table_number>/split-bill", methods=["POST"])
+def split_table_bill(table_number):
+    data = request.get_json() or {}
+    mode = (data.get("mode") or "equal").strip().lower()
+    parts = max(2, int(data.get("parts") or 2))
+    selected_indices = data.get("selected_indices") or []
+    settle_selected = bool(data.get("settle_selected", False))
+    payment_method = (data.get("payment_method") or "كاش").strip()
+
+    with SessionLocal() as db:
+        active_orders = db.query(TableOrder).filter(
+            TableOrder.table_number == table_number,
+            TableOrder.status != "ملغي",
+            TableOrder.status != "تمت التسوية",
+            ~TableOrder.status.like("طلب حساب%"),
+            TableOrder.status != "نداء ويتر"
+        ).order_by(TableOrder.id.asc()).all()
+
+        if not active_orders:
+            return jsonify({"detail": f"لا توجد طلبات نشطة على ترابيزة {table_number}"}), 404
+
+        grand_total = round(sum(float(o.total_price or 0.0) for o in active_orders), 2)
+
+        # Parse all item lines across active orders
+        parsed_lines = []
+        for o in active_orders:
+            for raw_line in (o.items_summary or "").split("\n"):
+                line = raw_line.strip()
+                if not line:
+                    continue
+                line_price = 0.0
+                if ":" in line:
+                    try:
+                        p_str = line.split(":")[-1].replace("ج", "").strip().split()[0]
+                        line_price = float(p_str)
+                    except Exception:
+                        line_price = 0.0
+                parsed_lines.append({"order_id": o.id, "text": line, "price": round(line_price, 2)})
+
+        if mode == "equal":
+            base_share = round(grand_total / parts, 2)
+            splits = []
+            running = 0.0
+            for idx in range(1, parts + 1):
+                if idx == parts:
+                    amt = round(grand_total - running, 2)
+                else:
+                    amt = base_share
+                    running = round(running + amt, 2)
+                splits.append({"part": idx, "label": f"فرد {idx}", "amount": amt})
+
+            return jsonify({
+                "status": "success",
+                "mode": "equal",
+                "table_number": table_number,
+                "grand_total": grand_total,
+                "parts": parts,
+                "splits": splits,
+                "lines": parsed_lines
+            })
+
+        # mode == "items"
+        sel_set = set(int(x) for x in selected_indices if str(x).isdigit())
+        selected_lines = [it for idx, it in enumerate(parsed_lines) if idx in sel_set]
+        remaining_lines = [it for idx, it in enumerate(parsed_lines) if idx not in sel_set]
+
+        if not selected_lines:
+            return jsonify({"detail": "يرجى اختيار صنف واحد على الأقل للتقسيم"}), 400
+
+        selected_total = round(sum(it["price"] for it in selected_lines), 2)
+        if selected_total <= 0 and grand_total > 0:
+            selected_total = round(grand_total * (len(selected_lines) / max(1, len(parsed_lines))), 2)
+        remaining_total = round(max(0.0, grand_total - selected_total), 2)
+
+        split_order_id = None
+        if settle_selected:
+            current_shift = db.query(Shift).filter(Shift.status == "مفتوح").first()
+            split_order = TableOrder(
+                table_number=table_number,
+                order_type="صالة",
+                customer_name=f"ترابيزة {table_number} (فاتورة مقسمة)",
+                items_summary="\n".join([it["text"] for it in selected_lines]),
+                total_price=selected_total,
+                payment_method=payment_method,
+                status="تمت التسوية",
+                shift_id=current_shift.id if current_shift else None
+            )
+            db.add(split_order)
+            db.flush()
+            split_order_id = split_order.id
+
+            if current_shift and selected_total > 0:
+                current_shift.total_sales = round((current_shift.total_sales or 0.0) + selected_total, 2)
+                if "فيزا" in payment_method:
+                    current_shift.visa_sales = round((current_shift.visa_sales or 0.0) + selected_total, 2)
+                else:
+                    current_shift.cash_sales = round((current_shift.cash_sales or 0.0) + selected_total, 2)
+
+            # Update existing active orders to keep only remaining lines
+            rem_by_order = {}
+            for it in remaining_lines:
+                rem_by_order.setdefault(it["order_id"], []).append(it)
+            for o in active_orders:
+                rem_items = rem_by_order.get(o.id, [])
+                if not rem_items:
+                    o.status = "تمت التسوية"
+                    o.total_price = 0.0
+                else:
+                    o.items_summary = "\n".join([x["text"] for x in rem_items])
+                    o.total_price = round(sum(x["price"] for x in rem_items), 2)
+
+            db.commit()
+
+        return jsonify({
+            "status": "success",
+            "mode": "items",
+            "table_number": table_number,
+            "grand_total": grand_total,
+            "selected_total": selected_total,
+            "remaining_total": remaining_total,
+            "selected_lines": selected_lines,
+            "remaining_lines": remaining_lines,
+            "settled": settle_selected,
+            "split_order_id": split_order_id
+        })
+
+
 @app.route("/api/tables/<int:table_number>/track", methods=["GET"])
 @app.route("/api/cezar/tables/<int:table_number>/track", methods=["GET"])
 @db_retry(max_retries=3, delay=0.3)
@@ -1115,8 +1492,8 @@ def get_order_by_id(order_id):
         })
 
 
-@app.route("/api/orders/<int:order_id>/status", methods=["POST"])
-@app.route("/api/cezar/orders/<int:order_id>/status", methods=["POST"])
+@app.route("/api/orders/<int:order_id>/status", methods=["POST", "PUT"])
+@app.route("/api/cezar/orders/<int:order_id>/status", methods=["POST", "PUT"])
 def update_order_status(order_id):
     data = request.json or {}
     new_status = data.get("status")
@@ -1225,10 +1602,34 @@ def request_bill_endpoint():
         })
 
 
+def _verify_owner_password(db, req):
+    """التحقق من صلاحية المالك وكلمة مرور المالك قبل تنفيذ أي عملية تصفير بيانات."""
+    role = (req.headers.get("X-User-Role") or "").strip().lower()
+    data = req.get_json(silent=True) or {}
+    if not role:
+        role = str(data.get("role") or "").strip().lower()
+    if role != "admin":
+        return False, "⛔ هذه العملية متاحة للمالك فقط (Owner Only)."
+    pwd = (data.get("password") or data.get("owner_password") or req.headers.get("X-Owner-Password") or "").strip()
+    if not pwd:
+        return False, "⚠️ يجب إدخال كلمة مرور المالك لتأكيد التصفير."
+    owner = db.query(ManagerAccount).filter(
+        ManagerAccount.role == "admin",
+        ManagerAccount.password == pwd
+    ).first()
+    if not owner:
+        return False, "❌ كلمة مرور المالك غير صحيحة!"
+    return True, None
+
+
 @app.route("/api/orders/clear-all", methods=["POST"])
 @app.route("/api/cezar/orders/clear-all", methods=["POST"])
 def clear_all_orders():
     with SessionLocal() as db:
+        ok, err_msg = _verify_owner_password(db, request)
+        if not ok:
+            return jsonify({"status": "error", "detail": err_msg}), 403
+        db.query(OrderItem).delete()
         db.query(TableOrder).delete()
         db.commit()
         return jsonify({"status": "success", "message": "تم تصفير جميع الطلبات وبدء وردية جديدة بنجاح!"})
@@ -1898,6 +2299,12 @@ def delete_inventory_item(item_id):
 # 8. تقارير ذكية وتصدير Excel (Analytics & Export)
 # ==========================================
 
+def get_unified_monthly_payroll(db):
+    """مصدر موحد لإجمالي الرواتب الشهرية للموظفين النشطين (بين شاشة الموظفين والتقارير)."""
+    active_emps = db.query(Employee).filter(Employee.status == "نشط").all()
+    return round(sum(float(e.salary or 0.0) for e in active_emps), 2)
+
+
 @app.route("/api/analytics", methods=["GET"])
 @app.route("/api/cezar/analytics", methods=["GET"])
 def get_analytics():
@@ -1965,11 +2372,14 @@ def get_analytics():
             })
 
         sales_by_type = {"صالة": 0.0, "تيك أواي": 0.0, "دليفري": 0.0}
+        counts_by_type = {"صالة": 0, "تيك أواي": 0, "دليفري": 0}
         for o in orders:
             t = o.order_type or "صالة"
-            sales_by_type[t] = sales_by_type.get(t, 0.0) + o.total_price
+            sales_by_type[t] = round(sales_by_type.get(t, 0.0) + o.total_price, 2)
+            counts_by_type[t] = counts_by_type.get(t, 0) + 1
 
-        gross_sales = round(sum(o.total_price for o in orders), 2)
+        reservation_deposits = round(float(db.query(func.sum(Reservation.deposit)).filter(Reservation.status != "ملغي").scalar() or 0.0), 2)
+        gross_sales = round(sum(o.total_price for o in orders) + reservation_deposits, 2)
         menu_costs = {item.name: (item.cost_price or (item.price * 0.32)) for item in db.query(MenuItem).all()}
         calc_cogs = 0.0
         for name, qty in item_counter.items():
@@ -1981,11 +2391,20 @@ def get_analytics():
 
         total_cogs = round(calc_cogs if calc_cogs > 0 else (gross_sales * 0.32), 2)
         total_expenses = round(float(db.query(func.sum(Expense.amount)).scalar() or 0.0), 2)
-        sal_records = db.query(SalaryPayment).all()
-        total_salaries = round(sum(
-            -p.amount if p.payment_type in ["خصم", "خصم أو جزاء"] else p.amount
-            for p in sal_records
-        ), 2)
+
+        # توزيع الرواتب الشهرية الموحدة على أيام الفترة المعروضة (الراتب الشهري ÷ 30 × عدد الأيام)
+        monthly_payroll = get_unified_monthly_payroll(db)
+        days_param = request.args.get("days")
+        if days_param and days_param.isdigit():
+            period_days = max(1, int(days_param))
+        elif orders:
+            dates = [((o.created_at + cairo_offset).date()) for o in orders if o.created_at]
+            period_days = max(1, (max(dates) - min(dates)).days + 1) if dates else 1
+        else:
+            period_days = 1
+        daily_salary_share = round(monthly_payroll / 30.0, 2)
+        total_salaries = round(daily_salary_share * period_days, 2)
+
         total_waste = round(float(db.query(func.sum(InventoryWaste.cost_loss)).scalar() or 0.0), 2)
         net_profit = round(gross_sales - total_cogs - total_expenses - total_salaries - total_waste, 2)
         profit_margin_pct = round((net_profit / gross_sales) * 100, 1) if gross_sales > 0 else 0.0
@@ -1994,16 +2413,25 @@ def get_analytics():
             "status": "success",
             "gross_sales": gross_sales,
             "total_sales": gross_sales,
+            "reservation_deposits": reservation_deposits,
+            "dine_in_sales": sales_by_type.get("صالة", 0.0),
+            "dine_in_count": counts_by_type.get("صالة", 0),
+            "takeaway_sales": sales_by_type.get("تيك أواي", 0.0),
+            "takeaway_count": counts_by_type.get("تيك أواي", 0),
             "total_cogs": total_cogs,
             "cogs": total_cogs,
             "total_expenses": total_expenses,
+            "monthly_payroll": monthly_payroll,
+            "period_days": period_days,
+            "daily_salary_share": daily_salary_share,
             "total_salaries": total_salaries,
-        "total_waste": total_waste,
+            "total_waste": total_waste,
             "net_profit": net_profit,
             "profit_margin_pct": profit_margin_pct,
             "top_sellers": top_items,
             "peak_hours": peak_hours,
             "sales_by_type": sales_by_type,
+            "counts_by_type": counts_by_type,
             "total_served_orders": len(orders)
         })
 
@@ -2644,7 +3072,7 @@ def get_employees():
             except Exception as e:
                 print(f"Auto-seed employees warning: {e}")
 
-        total_salary = sum(e.salary for e in employees if e.status == "نشط")
+        total_salary = get_unified_monthly_payroll(db)
         return jsonify({
             "status": "success",
             "employees": [{
@@ -3429,7 +3857,11 @@ def delete_menu_category():
 @db_retry(max_retries=3, delay=0.4)
 def reset_test_data():
     with SessionLocal() as db:
+        ok, err_msg = _verify_owner_password(db, request)
+        if not ok:
+            return jsonify({"status": "error", "detail": err_msg}), 403
         try:
+            db.query(OrderItem).delete()
             db.query(TableOrder).delete()
             db.query(Reservation).delete()
             db.query(WaitingList).delete()
@@ -3454,6 +3886,64 @@ def reset_test_data():
         except Exception as e:
             db.rollback()
             return jsonify({"status": "error", "detail": f"تعذر تصفير البيانات: {str(e)}"}), 500
+
+
+@app.route("/api/owner/clean-test-data", methods=["POST"])
+@app.route("/api/cezar/owner/clean-test-data", methods=["POST"])
+@db_retry(max_retries=3, delay=0.4)
+def clean_specific_test_data():
+    """زر المالك لتنظيف البيانات التجريبية المحددة فقط (الطلبات #4,#5,#6، الورديات التجريبية، الموظف المكرر أحمد حسام، والرواتب الوهمية)."""
+    with SessionLocal() as db:
+        ok, err_msg = _verify_owner_password(db, request)
+        if not ok:
+            return jsonify({"status": "error", "detail": err_msg}), 403
+        try:
+            # 1) Test orders (#4, #5, #6)
+            test_order_ids = [4, 5, 6]
+            db.query(OrderItem).filter(OrderItem.order_id.in_(test_order_ids)).delete(synchronize_session=False)
+            deleted_orders = db.query(TableOrder).filter(TableOrder.id.in_(test_order_ids)).delete(synchronize_session=False)
+
+            # 2) Test shifts (first 3 test shifts or cashier_name containing تجرب)
+            test_shifts = db.query(Shift).filter(
+                (Shift.id.in_([1, 2, 3])) | (Shift.cashier_name.like("%تجرب%"))
+            ).all()
+            deleted_shifts = len(test_shifts)
+            for sh in test_shifts:
+                db.delete(sh)
+
+            # 3) Duplicate Ahmed Hossam staff (empty hire_date / zero phone / non-active)
+            dup_emps = db.query(Employee).filter(
+                Employee.name == "أحمد حسام"
+            ).all()
+            dup_emp_ids = [e.id for e in dup_emps]
+            deleted_emps = len(dup_emps)
+            for e in dup_emps:
+                db.delete(e)
+
+            # 4) Fake salaries (linked to duplicate/non-existent staff or seeded demo salaries <= 4)
+            fake_sal_q = db.query(SalaryPayment).filter(
+                (SalaryPayment.employee_id.in_(dup_emp_ids + [7, 8, 9])) | (SalaryPayment.id.in_([1, 2, 3, 4]))
+            )
+            deleted_salaries = fake_sal_q.delete(synchronize_session=False)
+
+            db.commit()
+            return jsonify({
+                "status": "success",
+                "deleted": {
+                    "orders": deleted_orders,
+                    "shifts": deleted_shifts,
+                    "employees": deleted_emps,
+                    "salaries": deleted_salaries,
+                },
+                "message": (
+                    f"تم تنظيف البيانات التجريبية بنجاح: "
+                    f"{deleted_orders} طلب، {deleted_shifts} وردية، "
+                    f"{deleted_emps} موظف مكرر، {deleted_salaries} سجل راتب وهمي."
+                ),
+            })
+        except Exception as e:
+            db.rollback()
+            return jsonify({"status": "error", "detail": f"تعذر التنظيف: {str(e)}"}), 500
 
 
 @app.route("/api/admin/export-json", methods=["GET"])
@@ -3588,7 +4078,7 @@ def restore_database_backup():
 
     wsgi_candidates = [
         "/var/www/deboo_pythonanywhere_com_wsgi.py",
-        "/var/www/Deboo_pythonanywhere_com_wsgi.py",
+        "/var/www/deboo_pythonanywhere_com_wsgi.py",
     ]
     for wsgi_file in wsgi_candidates:
         if os.path.exists(wsgi_file):
@@ -3624,6 +4114,169 @@ def update_cafe_settings_flask():
                 db.add(CafeSetting(key=k, value=str(v), description="تخصيص المالك"))
         db.commit()
         return jsonify({"status": "success", "message": "تم حفظ وتحديث إعدادات الكافيه بنجاح!"})
+
+
+def _build_daily_owner_report_text(db):
+    import urllib.parse
+    cairo_now = datetime.utcnow() + timedelta(hours=2)
+    today_start_cairo = cairo_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_start_utc = today_start_cairo - timedelta(hours=2)
+
+    orders_today = db.query(TableOrder).filter(
+        TableOrder.created_at >= today_start_utc,
+        TableOrder.status != "ملغي",
+        ~TableOrder.status.like("طلب حساب%"),
+        TableOrder.status != "نداء ويتر",
+        TableOrder.total_price > 0
+    ).all()
+
+    dine_in_sales = round(sum(o.total_price for o in orders_today if (o.order_type or "صالة") == "صالة"), 2)
+    takeaway_sales = round(sum(o.total_price for o in orders_today if o.order_type == "تيك أواي"), 2)
+    orders_total = round(sum(o.total_price for o in orders_today), 2)
+
+    today_deposits = round(float(db.query(func.sum(Reservation.deposit)).filter(
+        Reservation.created_at >= today_start_utc,
+        Reservation.status != "ملغي"
+    ).scalar() or 0.0), 2)
+
+    today_expenses = round(float(db.query(func.sum(Expense.amount)).filter(
+        Expense.created_at >= today_start_utc
+    ).scalar() or 0.0), 2)
+
+    today_waste = round(float(db.query(func.sum(InventoryWaste.cost_loss)).filter(
+        InventoryWaste.created_at >= today_start_utc
+    ).scalar() or 0.0), 2)
+
+    monthly_payroll = get_unified_monthly_payroll(db)
+    daily_salary = round(monthly_payroll / 30.0, 2)
+    total_revenue = round(orders_total + today_deposits, 2)
+    net_est = round(total_revenue - today_expenses - today_waste - daily_salary, 2)
+
+    low_items = [
+        i for i in db.query(InventoryItem).all()
+        if (i.current_stock or 0.0) <= (i.min_alert_stock or 0.0)
+    ]
+    low_names = "، ".join([f"{i.name} ({i.current_stock or 0} {i.unit})" for i in low_items[:5]])
+    if len(low_items) > 5:
+        low_names += f" (+{len(low_items) - 5} أصناف أخرى)"
+
+    cafe_name_row = db.query(CafeSetting).filter(CafeSetting.key == "cafe_name_ar").first()
+    cafe_name = cafe_name_row.value if cafe_name_row and cafe_name_row.value else "كافيه سيزر"
+
+    lines = [
+        f"📊 التقرير اليومي للمالك - {cafe_name}",
+        f"📅 التاريخ: {cairo_now.strftime('%Y-%m-%d %I:%M %p')}",
+        f"🧾 عدد طلبات اليوم: {len(orders_today)}",
+        f"🪑 مبيعات الصالة: {dine_in_sales} ج",
+        f"🛍️ مبيعات التيك أواي: {takeaway_sales} ج",
+        f"📅 عربون الحجوزات اليوم: {today_deposits} ج",
+        f"💰 إجمالي الإيراد اليوم: {total_revenue} ج",
+        f"💸 مصروفات اليوم: {today_expenses} ج",
+        f"🗑️ هالك اليوم: {today_waste} ج",
+        f"👥 حصة الرواتب اليومية: {daily_salary} ج",
+        f"📈 صافي اليوم التقديري (قبل تكلفة الخامات): {net_est} ج",
+        f"⚠️ تنبيهات نقص المخزون ({len(low_items)}): {low_names or 'لا يوجد'}",
+    ]
+    report_text = "\n".join(lines)
+
+    wa_row = db.query(CafeSetting).filter(CafeSetting.key == "owner_report_whatsapp").first()
+    wa_digits = "".join(ch for ch in (wa_row.value if wa_row and wa_row.value else "") if ch.isdigit())
+    encoded_txt = urllib.parse.quote(report_text)
+    whatsapp_url = f"https://wa.me/{wa_digits}?text={encoded_txt}" if wa_digits else f"https://wa.me/?text={encoded_txt}"
+
+    return report_text, whatsapp_url, {
+        "orders_count": len(orders_today),
+        "total_revenue": total_revenue,
+        "today_deposits": today_deposits,
+        "today_expenses": today_expenses,
+        "low_stock_count": len(low_items),
+    }
+
+
+@app.route("/api/owner/daily-report/preview", methods=["GET"])
+def preview_daily_owner_report():
+    role = (request.headers.get("X-User-Role") or "").strip().lower()
+    if role != "admin":
+        return jsonify({"detail": "غير مصرح: التقرير متاح للمالك فقط"}), 403
+    with SessionLocal() as db:
+        report_text, whatsapp_url, summary = _build_daily_owner_report_text(db)
+        return jsonify({
+            "status": "success",
+            "report_text": report_text,
+            "whatsapp_url": whatsapp_url,
+            "summary": summary,
+        })
+
+
+@app.route("/api/owner/daily-report/send", methods=["POST"])
+def send_daily_owner_report():
+    import smtplib
+    from email.message import EmailMessage
+
+    role = (request.headers.get("X-User-Role") or "").strip().lower()
+    if role != "admin":
+        return jsonify({"detail": "غير مصرح: إرسال التقرير متاح للمالك فقط"}), 403
+
+    data = request.get_json() or {}
+    channel = (data.get("channel") or "both").strip().lower()
+    is_test = bool(data.get("test", False))
+
+    with SessionLocal() as db:
+        report_text, whatsapp_url, summary = _build_daily_owner_report_text(db)
+        if is_test:
+            report_text = "[رسالة اختبار التقرير اليومي]\n" + report_text
+
+        settings = {s.key: (s.value or "").strip() for s in db.query(CafeSetting).all()}
+        owner_email = settings.get("owner_report_email", "")
+        smtp_host = settings.get("smtp_host", "")
+        smtp_port = int(settings.get("smtp_port") or 587)
+        smtp_user = settings.get("smtp_user", "")
+        smtp_pass = settings.get("smtp_password", "")
+
+        email_sent = False
+        email_note = "لم يتم طلب الإرسال بالإيميل"
+        if channel in ("email", "both"):
+            if not owner_email:
+                email_note = "لم يتم تحديد إيميل المالك في الإعدادات"
+            elif not smtp_host or not smtp_user or not smtp_pass:
+                email_note = "إعدادات SMTP غير مكتملة — تم تجهيز نص التقرير للمعاينة"
+            else:
+                try:
+                    msg = EmailMessage()
+                    msg["Subject"] = "التقرير اليومي للمالك - ceZar COFFEE"
+                    msg["From"] = smtp_user
+                    msg["To"] = owner_email
+                    msg.set_content(report_text)
+                    if smtp_port == 465:
+                        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10) as server:
+                            server.login(smtp_user, smtp_pass)
+                            server.send_message(msg)
+                    else:
+                        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
+                            server.starttls()
+                            server.login(smtp_user, smtp_pass)
+                            server.send_message(msg)
+                    email_sent = True
+                    email_note = f"تم إرسال التقرير بنجاح إلى {owner_email}"
+                except Exception as mail_err:
+                    email_note = f"تعذر إرسال الإيميل: {mail_err}"
+
+        wa_num = settings.get("owner_report_whatsapp", "")
+        whatsapp_note = (
+            f"رابط واتساب جاهز للإرسال إلى {wa_num}"
+            if wa_num
+            else "رقم واتساب المالك غير محدد — يمكن فتح رابط المشاركة مباشرة"
+        )
+
+        return jsonify({
+            "status": "success",
+            "report_text": report_text,
+            "whatsapp_url": whatsapp_url,
+            "whatsapp_note": whatsapp_note,
+            "email_sent": email_sent,
+            "email_note": email_note,
+            "summary": summary,
+        })
 
 @app.route("/api/tables/configs", methods=["GET"])
 @app.route("/api/cezar/tables/configs", methods=["GET"])
@@ -3710,7 +4363,7 @@ def bulk_adjust_prices_flask():
 def get_system_counts():
     with SessionLocal() as db:
         orders_cnt = db.query(func.count(TableOrder.id)).scalar() or 0
-        menu_cnt = db.query(func.count(MenuItem.id)).scalar() or 0
+        menu_cnt = db.query(func.count(MenuItem.id)).filter(MenuItem.category != "تيك أواي").scalar() or 0
         inv_cnt = db.query(func.count(InventoryItem.id)).scalar() or 0
         exp_cnt = db.query(func.count(Expense.id)).scalar() or 0
         shifts_cnt = db.query(func.count(Shift.id)).scalar() or 0
@@ -3923,12 +4576,22 @@ def get_advanced_sales_report():
         menu_items = db.query(MenuItem).all()
         menu_map = {m.name: m for m in menu_items}
 
+        order_ids = [o.id for o in orders]
+        stored_items_by_order = {}
+        if order_ids:
+            for oi in db.query(OrderItem).filter(OrderItem.order_id.in_(order_ids)).all():
+                stored_items_by_order.setdefault(oi.order_id, []).append(oi)
+
         item_sales = {}
         for m in menu_items:
+            if m.category == "تيك أواي":
+                continue
             item_sales[m.name] = {
                 "name": m.name,
                 "category": m.category or "أخرى",
-                "price": m.price,
+                "price": m.dine_in_price or m.price,
+                "dine_in_price": m.dine_in_price or m.price,
+                "takeaway_price": m.takeaway_price or m.price,
                 "qty": 0,
                 "revenue": 0.0,
                 "orders_count": 0
@@ -3938,8 +4601,36 @@ def get_advanced_sales_report():
         for o in orders:
             order_items = []
             has_matching_item = (item_filter == "all" and category == "all")
+            stored_lines = stored_items_by_order.get(o.id)
 
-            if o.items_summary:
+            if stored_lines:
+                for oi in stored_lines:
+                    name_part = oi.item_name
+                    qty = int(oi.quantity or 1)
+                    m_obj = menu_map.get(name_part)
+                    m_cat = m_obj.category if m_obj else "أخرى"
+                    sale_unit_price = float(oi.unit_price or 0.0)
+                    sale_line_total = float(oi.line_total or (sale_unit_price * qty))
+
+                    match_cat = (category == "all" or m_cat == category)
+                    match_item = (item_filter == "all" or name_part == item_filter)
+                    if match_cat and match_item:
+                        has_matching_item = True
+
+                    if name_part not in item_sales:
+                        item_sales[name_part] = {
+                            "name": name_part,
+                            "category": m_cat,
+                            "price": sale_unit_price,
+                            "qty": 0,
+                            "revenue": 0.0,
+                            "orders_count": 0
+                        }
+                    item_sales[name_part]["qty"] += qty
+                    item_sales[name_part]["revenue"] = round(item_sales[name_part]["revenue"] + sale_line_total, 2)
+                    item_sales[name_part]["orders_count"] += 1
+                    order_items.append({"name": name_part, "qty": qty, "category": m_cat, "price": sale_unit_price, "price_type": oi.price_type})
+            elif o.items_summary:
                 for line in o.items_summary.split("\n"):
                     line = line.strip().lstrip("- ")
                     if "x " in line:
@@ -4020,10 +4711,10 @@ def get_advanced_sales_report():
             cat_group[c]["items_count"] += 1
         by_category = sorted(list(cat_group.values()), key=lambda x: x["total_revenue"], reverse=True)
 
-        type_group = {"صالة": 0.0, "تيك أواي": 0.0, "دليفري": 0.0}
-        type_counts = {"صالة": 0, "تيك أواي": 0, "دليفري": 0}
+        type_group = {"صالة": 0.0, "تيك أواي": 0.0}
+        type_counts = {"صالة": 0, "تيك أواي": 0}
         for o in filtered_orders:
-            t = o["order_type"]
+            t = o["order_type"] if o["order_type"] in ("صالة", "تيك أواي") else "صالة"
             type_group[t] = round(type_group.get(t, 0.0) + o["total_price"], 2)
             type_counts[t] = type_counts.get(t, 0) + 1
         by_type = [{"order_type": k, "total_revenue": v, "orders_count": type_counts.get(k, 0)} for k, v in type_group.items()]
@@ -4253,6 +4944,10 @@ def sync_offline_orders_flask():
 def reset_analytics_data_flask():
     db = SessionLocal()
     try:
+        ok, err_msg = _verify_owner_password(db, request)
+        if not ok:
+            return jsonify({"status": "error", "detail": err_msg}), 403
+        db.query(OrderItem).delete()
         deleted_count = db.query(TableOrder).delete()
         db.commit()
         return jsonify({

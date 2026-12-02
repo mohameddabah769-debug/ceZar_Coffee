@@ -32,12 +32,31 @@
             user-select: none;
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
         body {
             background-color: var(--bg-kds);
             color: var(--text-light);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+        }
+
+        @media (max-width: 768px) {
+            .kds-header {
+                padding: 10px 12px;
+            }
+            .kds-header > div {
+                max-width: 100%;
+                flex-wrap: wrap;
+            }
+            .kds-grid {
+                padding: 12px !important;
+                grid-template-columns: 1fr !important;
+            }
         }
 
         /* Top KDS Bar */

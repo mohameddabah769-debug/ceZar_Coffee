@@ -58,7 +58,7 @@ if needs_rebuild:
 from sqlalchemy import text
 from app.database import engine, Base, SessionLocal
 from app.models import (
-    MenuItem, TableOrder, ManagerAccount, Shift, Expense, Reservation,
+    MenuItem, TableOrder, OrderItem, ManagerAccount, Shift, Expense, Reservation,
     WaitingList, InventoryItem, PromoCode, MenuItemRecipe, Employee,
     SalaryPayment, EmployeeAttendance, CafeSetting, CafeTableConfig,
     InventoryWaste, Supplier, PurchaseInvoice, PurchaseInvoiceItem, VoidAuditLog,
@@ -73,6 +73,18 @@ print("Database tables created / verified cleanly.")
 try:
     with sqlite3.connect(db_file) as conn:
         c = conn.cursor()
+
+        # Check menu_items dual pricing columns
+        c.execute("PRAGMA table_info(menu_items)")
+        menu_cols = [r[1] for r in c.fetchall()]
+        if "dine_in_price" not in menu_cols:
+            c.execute("ALTER TABLE menu_items ADD COLUMN dine_in_price FLOAT DEFAULT 0.0")
+            print("Added dine_in_price to menu_items")
+        if "takeaway_price" not in menu_cols:
+            c.execute("ALTER TABLE menu_items ADD COLUMN takeaway_price FLOAT DEFAULT 0.0")
+            print("Added takeaway_price to menu_items")
+        c.execute("UPDATE menu_items SET dine_in_price = price WHERE dine_in_price IS NULL OR (dine_in_price = 0 AND price > 0)")
+        c.execute("UPDATE menu_items SET takeaway_price = price WHERE takeaway_price IS NULL OR (takeaway_price = 0 AND price > 0)")
         
         # Check inventory_items columns
         c.execute("PRAGMA table_info(inventory_items)")
@@ -177,7 +189,7 @@ except Exception:
 # 5. Automatically Reload PythonAnywhere Web App
 wsgi_candidates = [
     "/var/www/deboo_pythonanywhere_com_wsgi.py",
-    "/var/www/Deboo_pythonanywhere_com_wsgi.py",
+    "/var/www/deboo_pythonanywhere_com_wsgi.py",
 ]
 for wsgi_file in wsgi_candidates:
     if os.path.exists(wsgi_file):

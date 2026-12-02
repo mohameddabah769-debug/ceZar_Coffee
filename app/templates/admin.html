@@ -35,6 +35,11 @@
             font-family: 'Cairo', sans-serif;
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
         body {
             background-color: var(--bg-body);
             color: var(--text-main);
@@ -94,6 +99,144 @@
             z-index: 100;
             flex-wrap: wrap;
             gap: 12px;
+            transition: transform 0.25s ease, padding 0.2s ease;
+        }
+
+        .navbar.nav-hidden-mobile {
+            transform: translateY(-110%);
+        }
+
+        .owner-sections-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .owner-section-box {
+            background: #FFFFFF;
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 2px 8px rgba(43, 24, 16, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .owner-section-title {
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--primary-espresso);
+            border-bottom: 1px solid #EDE8E1;
+            padding-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .owner-section-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .analytics-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 768px) {
+            .owner-sections-grid,
+            .analytics-two-col {
+                grid-template-columns: 1fr !important;
+            }
+            .navbar {
+                position: relative;
+                padding: 8px 12px;
+                gap: 6px;
+            }
+            .navbar .nav-logo {
+                width: 32px;
+                height: 32px;
+            }
+            .navbar .nav-title h1 {
+                font-size: 15px;
+            }
+            .navbar .nav-title p {
+                display: none;
+            }
+            .navbar .nav-actions {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                max-width: 100%;
+                width: 100%;
+                gap: 6px;
+                padding-bottom: 2px;
+                scrollbar-width: none;
+            }
+            .navbar .nav-actions::-webkit-scrollbar {
+                display: none;
+            }
+            .navbar .nav-btn,
+            .navbar #navNetworkBadge,
+            .navbar #navShiftBadge,
+            .navbar #userInfoPill {
+                padding: 5px 9px !important;
+                font-size: 11px !important;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                padding: 10px 12px !important;
+            }
+            .stat-card {
+                padding: 9px 10px !important;
+                gap: 8px !important;
+                border-radius: 12px !important;
+            }
+            .stat-icon {
+                width: 32px !important;
+                height: 32px !important;
+                font-size: 14px !important;
+                border-radius: 9px !important;
+            }
+            .stat-val {
+                font-size: 16px !important;
+            }
+            .stat-lbl {
+                font-size: 10.5px !important;
+            }
+        }
+
+        .header-menu-wrapper {
+            position: relative;
+        }
+        .header-menu-dropdown {
+            display: none;
+            position: absolute;
+            left: 0;
+            top: calc(100% + 8px);
+            background: #1F120C;
+            border: 1.5px solid var(--cezar-gold);
+            border-radius: 14px;
+            padding: 10px;
+            min-width: 260px;
+            max-width: 90vw;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            z-index: 500;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .header-menu-dropdown.open {
+            display: flex;
+        }
+        .header-menu-dropdown .nav-btn,
+        .header-menu-dropdown #navNetworkBadge,
+        .header-menu-dropdown #navShiftBadge,
+        .header-menu-dropdown #userInfoPill {
+            width: 100%;
+            justify-content: flex-start;
+            box-sizing: border-box;
         }
 
         .nav-brand {
@@ -371,14 +514,9 @@
         /* POS Layout */
         .pos-wrapper {
             display: grid;
-            grid-template-columns: 1fr 380px;
+            grid-template-columns: minmax(0, 1fr) 380px;
             gap: 18px;
-        }
-
-        @media (max-width: 900px) {
-            .pos-wrapper {
-                grid-template-columns: 1fr;
-            }
+            max-width: 100%;
         }
 
         .pos-catalog {
@@ -387,6 +525,8 @@
             padding: 18px;
             border: 1px solid var(--border-color);
             box-shadow: 0 3px 12px rgba(43, 24, 16, 0.05);
+            min-width: 0;
+            max-width: 100%;
         }
 
         .pos-cart {
@@ -402,6 +542,7 @@
             top: 80px;
             max-height: calc(100vh - 100px);
             overflow-y: auto;
+            min-width: 0;
         }
 
         .pos-items-grid {
@@ -412,6 +553,89 @@
             max-height: 520px;
             overflow-y: auto;
             padding-right: 4px;
+        }
+
+        .pos-mobile-cart-bar,
+        .pos-cart-backdrop,
+        .pos-drawer-close-btn {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .pos-wrapper {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 10px;
+            }
+            .pos-catalog {
+                padding: 12px;
+                border-radius: 14px;
+            }
+            .pos-items-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                max-height: none;
+                overflow-y: visible;
+                padding-right: 0;
+                padding-bottom: 84px;
+            }
+            .pos-cart-backdrop.active {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.55);
+                z-index: 940;
+            }
+            .pos-cart {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                top: auto;
+                width: 100%;
+                max-width: 100%;
+                max-height: 86vh;
+                z-index: 950;
+                border-radius: 20px 20px 0 0;
+                padding: 14px 16px 20px;
+                box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+                transform: translateY(110%);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .pos-cart.drawer-open {
+                transform: translateY(0);
+            }
+            .pos-drawer-close-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                background: #F1F5F9;
+                color: #334155;
+                border: 1px solid #CBD5E1;
+                border-radius: 8px;
+                padding: 5px 10px;
+                font-size: 12px;
+                font-weight: 800;
+                cursor: pointer;
+            }
+            .pos-mobile-cart-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                position: fixed;
+                left: 12px;
+                right: 12px;
+                bottom: 12px;
+                z-index: 900;
+                background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-espresso) 100%);
+                color: white;
+                padding: 12px 16px;
+                border-radius: 16px;
+                box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+                border: 1.5px solid var(--cezar-gold);
+                cursor: pointer;
+                font-weight: 800;
+                font-size: 13px;
+            }
         }
 
         .pos-item-card {
@@ -685,47 +909,64 @@
             </div>
         </div>
 
-        <div class="nav-actions">
-            <!-- Active Shift Badge -->
-            <!-- Live Chime & Sound Alerts Toggle -->
-            <button id="btnSoundToggle" onclick="toggleAudioAlerts()" class="nav-btn" style="background: rgba(74, 222, 128, 0.15); border-color: rgba(74, 222, 128, 0.3);" title="تفعيل أو كتم التنبيهات الصوتية الحية">
-                <i class="fa-solid fa-volume-high" id="soundIcon" style="color: #4ADE80;"></i>
-                <span id="soundText">الأصوات: مفعّلة</span>
-            </button>
+        <div class="nav-actions" style="width: auto;">
+            <div class="header-menu-wrapper" id="headerMenuWrapper">
+                <button type="button" class="nav-btn" id="btnHeaderMenuToggle" onclick="toggleHeaderMenu(event)" style="background: rgba(212, 175, 55, 0.18); border-color: var(--cezar-gold); color: white; font-weight: 900; padding: 7px 14px;">
+                    <i class="fa-solid fa-bars" style="color: var(--cezar-gold);"></i>
+                    <span>قائمة النظام والأدوات</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 10px; opacity: 0.85;"></i>
+                </button>
+                <div class="header-menu-dropdown" id="headerMenuDropdown">
+                    <!-- 1. Sound Toggle -->
+                    <button id="btnSoundToggle" onclick="toggleAudioAlerts()" class="nav-btn" style="background: rgba(74, 222, 128, 0.15); border-color: rgba(74, 222, 128, 0.3);" title="تفعيل أو كتم التنبيهات الصوتية الحية">
+                        <i class="fa-solid fa-volume-high" id="soundIcon" style="color: #4ADE80;"></i>
+                        <span id="soundText">الأصوات: مفعّلة</span>
+                    </button>
 
-            <!-- Network Online / Offline / Cloud Sync Badge -->
-            <div id="navNetworkBadge" onclick="triggerManualSync()" style="background: rgba(40, 167, 69, 0.25); border: 1px solid #28a745; color: #86EFAC; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="حالة الاتصال بالسيرفر والمزامنة السحابية (اضغط للمزامنة اليدوية)">
-                <i class="fa-solid fa-cloud" id="navNetworkIcon" style="color: #4ADE80;"></i>
-                <span id="navNetworkText">متصل بالخادم</span>
-                <span id="navOfflineQueueCount" style="background: #EF4444; color: white; border-radius: 8px; padding: 0 6px; font-size: 10px; font-weight: 900; display: none;">0</span>
+                    <!-- 2. Network Online / Offline / Cloud Sync Badge -->
+                    <div id="navNetworkBadge" onclick="triggerManualSync()" style="background: rgba(40, 167, 69, 0.25); border: 1px solid #28a745; color: #86EFAC; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer;" title="حالة الاتصال بالسيرفر والمزامنة السحابية (اضغط للمزامنة اليدوية)">
+                        <i class="fa-solid fa-cloud" id="navNetworkIcon" style="color: #4ADE80;"></i>
+                        <span id="navNetworkText">متصل بالخادم</span>
+                        <span id="navOfflineQueueCount" style="background: #EF4444; color: white; border-radius: 8px; padding: 0 6px; font-size: 10px; font-weight: 900; display: none;">0</span>
+                    </div>
+
+                    <!-- 3. Shift Badge -->
+                    <div id="navShiftBadge" style="background: rgba(40, 167, 69, 0.2); border: 1px solid #28a745; color: #d4edda; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer;" onclick="switchTab('shifts', document.querySelector('[data-tab=shifts]')); toggleHeaderMenu(false);">
+                        <i class="fa-solid fa-clock"></i>
+                        <span id="navShiftText">جاري تحميل الشيفت...</span>
+                    </div>
+
+                    <!-- 4. Bar KDS -->
+                    <a href="/kitchen" target="_blank" class="nav-btn" style="background: rgba(232, 93, 4, 0.25); border-color: var(--cezar-orange);" title="فتح شاشة البار المستقلة للبارستا">
+                        <i class="fa-solid fa-mug-hot"></i> شاشة البار (KDS)
+                    </a>
+
+                    <!-- 5. Customer Menu -->
+                    <a href="/menu?table=1" target="_blank" class="nav-btn">
+                        <i class="fa-solid fa-mobile-screen-button"></i> المنيو
+                    </a>
+
+                    <!-- 6. QR Cards -->
+                    <a href="/qr-cards" target="_blank" class="nav-btn" style="background: rgba(212, 175, 55, 0.2); border-color: #D4AF37; color: #D4AF37; font-weight: 800;" title="طباعة استندات وباركود الطاولات">
+                        <i class="fa-solid fa-qrcode"></i> كروت باركود الطاولات (QR)
+                    </a>
+
+                    <!-- 7. User Pill -->
+                    <div id="userInfoPill" style="display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.12); padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; border: 1px solid rgba(255,255,255,0.2); color: white;">
+                        <span id="managerNameDisplay"><i class="fa-solid fa-crown" style="color: #D4AF37;"></i> المدير العام</span>
+                    </div>
+
+                    <!-- 8. Change Password -->
+                    <button class="nav-btn" id="btnChangeCred" onclick="openChangeCredModal(); toggleHeaderMenu(false);" title="تغيير كلمة المرور للمدير" style="background: rgba(212, 175, 55, 0.2); border-color: #D4AF37; color: #D4AF37;">
+                        <i class="fa-solid fa-key"></i> تغيير كلمة المرور
+                    </button>
+
+                    <!-- 9. Logout -->
+                    <button class="nav-btn" onclick="logoutManager()" style="background: rgba(220, 53, 69, 0.25); border-color: rgba(220, 53, 69, 0.4);" title="تسجيل الخروج">
+                        <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+                    </button>
+                </div>
             </div>
-
-            <div id="navShiftBadge" style="background: rgba(40, 167, 69, 0.2); border: 1px solid #28a745; color: #d4edda; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer;" onclick="switchTab('shifts', document.querySelector('[data-tab=shifts]'))">
-                <i class="fa-solid fa-clock"></i>
-                <span id="navShiftText">جاري تحميل الشيفت...</span>
-            </div>
-
-            <a href="/kitchen" target="_blank" class="nav-btn" style="background: rgba(232, 93, 4, 0.25); border-color: var(--cezar-orange);" title="فتح شاشة البار المستقلة للبارستا">
-                <i class="fa-solid fa-mug-hot"></i> شاشة البار (KDS)
-            </a>
-            <a href="/menu?table=1" target="_blank" class="nav-btn">
-                <i class="fa-solid fa-mobile-screen-button"></i> المنيو
-            </a>
-            <a href="/qr-cards" target="_blank" class="nav-btn" style="background: rgba(212, 175, 55, 0.2); border-color: #D4AF37; color: #D4AF37; font-weight: 800;" title="طباعة استندات وباركود الطاولات">
-                <i class="fa-solid fa-qrcode"></i> كروت باركود الطاولات (QR)
-            </a>
-
-
-            <!-- User Menu -->
-            <div id="userInfoPill" style="display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.12); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 800; border: 1px solid rgba(255,255,255,0.2); color: white;">
-                <span id="managerNameDisplay"><i class="fa-solid fa-crown" style="color: #D4AF37;"></i> المدير العام</span>
-            </div>
-            <button class="nav-btn" id="btnChangeCred" onclick="openChangeCredModal()" title="تغيير كلمة المرور للمدير" style="background: rgba(212, 175, 55, 0.2); border-color: #D4AF37; color: #D4AF37;">
-                <i class="fa-solid fa-key"></i>
-            </button>
-            <button class="nav-btn" onclick="logoutManager()" style="background: rgba(220, 53, 69, 0.25); border-color: rgba(220, 53, 69, 0.4);" title="تسجيل الخروج">
-                <i class="fa-solid fa-right-from-bracket"></i>
-            </button>
         </div>
     </header>
 
@@ -737,7 +978,7 @@
             </div>
             <div>
                 <div class="stat-val" id="statTotalOrders">0</div>
-                <div class="stat-lbl">إجمالي الطلبات</div>
+                <div class="stat-lbl">إجمالي طلبات اليوم</div>
             </div>
         </div>
 
@@ -772,7 +1013,23 @@
         </div>
     </section>
 
-    <!-- Main Navigation Tabs -->
+    <!-- Main Dashboard Low-Stock Alert Banner -->
+    <div id="mainLowStockBanner" style="display: none; max-width: 1400px; margin: 0 auto 14px; padding: 10px 16px; background: #FEF2F2; border: 1.5px solid #FCA5A5; border-radius: 12px; color: #991B1B; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(220,38,38,0.08);">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800;">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #DC2626; font-size: 16px;"></i>
+            <span id="mainLowStockText">تنبيه نقص مخزون</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" onclick="switchTab('inventory', document.querySelector('[data-tab=inventory]'))" style="background: #DC2626; color: white; border: none; border-radius: 8px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer;">
+                عرض المخزون
+            </button>
+            <button type="button" onclick="document.getElementById('mainLowStockBanner').style.display='none'" style="background: transparent; color: #991B1B; border: 1px solid #FCA5A5; border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 800; cursor: pointer;">
+                إخفاء
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Navigation Tabs (Ordered by daily usage) -->
     <nav class="tab-controls">
         <button class="tab-btn active" data-tab="orders" onclick="switchTab('orders', this)">
             <i class="fa-solid fa-bell-concierge"></i>
@@ -795,18 +1052,16 @@
             <span>إدارة الشيفتات والدرج</span>
         </button>
 
+        <button class="tab-btn" data-tab="menu" onclick="switchTab('menu', this)">
+            <i class="fa-solid fa-sliders"></i>
+            <span>المنيو والأسعار (157 صنف)</span>
+        </button>
+
         <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory', this)">
             <i class="fa-solid fa-boxes-stacked"></i>
             <span>المخزون والهالك والعجز</span>
             <span id="lowStockBadge" style="background: #dc3545; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px; display: none;">0</span>
         </button>
-
-        <button class="tab-btn" data-tab="analytics" onclick="switchTab('analytics', this)">
-            <i class="fa-solid fa-chart-pie"></i>
-            <span>التقارير والأكثر مبيعاً</span>
-        </button>
-
-
 
         <button class="tab-btn" data-tab="staff" onclick="switchTab('staff', this)">
             <i class="fa-solid fa-users-gear"></i>
@@ -819,11 +1074,11 @@
             <span id="waitingCountBadge" style="background: #0284C7; color: white; padding: 2px 7px; border-radius: 10px; font-size: 11px;">0</span>
         </button>
 
-        <button class="tab-btn" data-tab="menu" onclick="switchTab('menu', this)">
-            <i class="fa-solid fa-sliders"></i>
-            <span>المنيو والأسعار (157 صنف)</span>
+        <button class="tab-btn" data-tab="analytics" onclick="switchTab('analytics', this)">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>التقارير والأكثر مبيعاً</span>
         </button>
-    
+
         <button class="tab-btn" data-tab="owner" onclick="switchTab('owner', this)" style="background: linear-gradient(135deg, #2b1810 0%, #150a05 100%); color: #D4AF37; border: 1.5px solid #D4AF37; font-weight: 900; box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);">
             <i class="fa-solid fa-crown" style="color: #D4AF37;"></i>
             <span>لوحة تحكم وإعدادات المالك 👑</span>
@@ -847,10 +1102,6 @@
                 </button>
 
             </div>
-
-            <button onclick="clearAllOrders()" style="background: rgba(220, 53, 69, 0.08); color: #dc3545; border: 1.5px solid #dc3545; padding: 6px 14px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                <i class="fa-solid fa-trash-can"></i> تصفير الطلبات التجريبية
-            </button>
         </div>
 
         <div class="orders-container" id="ordersList">
@@ -883,9 +1134,18 @@
                 </div>
             </div>
 
-            <!-- Right: Order Cart -->
-            <div class="pos-cart">
+            <!-- Mobile Drawer Backdrop -->
+            <div class="pos-cart-backdrop" id="posCartBackdrop" onclick="togglePosCartDrawer(false)"></div>
+
+            <!-- Right: Order Cart (Slide-up Drawer on Mobile) -->
+            <div class="pos-cart" id="posCartDrawer">
                 <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 13px; font-weight: 900; color: var(--primary-espresso);"><i class="fa-solid fa-cart-shopping" style="color: var(--cezar-orange);"></i> سلة الكاشير</span>
+                        <button type="button" class="pos-drawer-close-btn" id="posCartDrawerCloseBtn" onclick="togglePosCartDrawer(false)">
+                            <i class="fa-solid fa-chevron-down"></i> إغلاق
+                        </button>
+                    </div>
                     <!-- Order Type: Hall vs Takeaway -->
                     <div style="background: #FDFBF7; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #E2D9CF; margin-bottom: 12px;">
                         <label style="font-size: 12px; font-weight: 800; margin-bottom: 6px; display: block; color: var(--primary-espresso);">
@@ -961,6 +1221,19 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- Mobile Floating Cart Bar -->
+        <div class="pos-mobile-cart-bar" id="posMobileCartBar" onclick="togglePosCartDrawer(true)">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-bag-shopping" style="color: var(--cezar-gold); font-size: 16px;"></i>
+                <span>السلة (<span id="posMobileCartCount">0</span>)</span>
+                <span style="opacity: 0.7;">•</span>
+                <span id="posMobileCartTotal" style="color: var(--cezar-gold); font-weight: 900;">0 ج</span>
+            </div>
+            <span style="background: var(--cezar-orange); color: white; padding: 5px 12px; border-radius: 10px; font-size: 12px; font-weight: 900;">
+                عرض السلة ▲
+            </span>
         </div>
     </main>
 
@@ -1106,25 +1379,6 @@
     <!-- TAB 6: Menu Items & Pricing Control                  -->
     <!-- ==================================================== -->
     <main class="tab-content" id="tabMenu">
-        <!-- Takeaway Fast Bar & Pricing Manager -->
-        <div style="background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-                <span style="font-size: 24px;">🛍️</span>
-                <div>
-                    <div style="font-weight: 900; color: #92400E; font-size: 14px;">قسم التيك أواي والأسعار المستقلة (Takeaway)</div>
-                    <div style="font-size: 11px; color: #B45309; font-weight: 700;">تم إدراج كل الأصناف بدون أسعار (0 ج) لتتمكن من تسعيرها براحتك. يمكنك كتابة السعر مباشرة داخل الخانة في الجدول أدناه والتعديل فوري!</div>
-                </div>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button type="button" class="pin-btn" onclick="filterAdminMenuByCategory('تيك أواي')" style="margin: 0; width: auto; padding: 6px 14px; background: #D97706; font-size: 12px; font-weight: 800;">
-                    <i class="fa-solid fa-filter"></i> قسم التيك أواي فقط (<span id="takeawayCountText">0</span>)
-                </button>
-                <button type="button" class="pin-btn" onclick="syncTakeawayCatalog()" style="margin: 0; width: auto; padding: 6px 14px; background: #4B5563; font-size: 12px; font-weight: 800;" title="مزامنة كافة الأصناف الجديدة للتيك أواي">
-                    <i class="fa-solid fa-arrows-rotate"></i> تحديث مزامنة التيك أواي
-                </button>
-            </div>
-        </div>
-
         <!-- Category Filter Pills -->
         <div id="adminMenuCategoryPills" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none;">
             <!-- Rendered by JS -->
@@ -1146,7 +1400,8 @@
                     <tr>
                         <th>الصنف</th>
                         <th>القسم</th>
-                        <th>السعر الحالي</th>
+                        <th>سعر الصالة (ج)</th>
+                        <th>سعر التيك أواي (ج)</th>
                         <th>حالة التوفر</th>
                         <th>إجراءات</th>
                     </tr>
@@ -1466,83 +1721,16 @@
                 <i class="fa-solid fa-chart-line" style="color: var(--cezar-orange);"></i> تحليلات المبيعات والأصناف الأكثر طلباً
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button onclick="resetAnalyticsData()" class="pin-btn" style="margin: 0; width: auto; padding: 8px 18px; background: #DC2626; color: white; display: inline-flex; align-items: center; gap: 8px;" title="تصفير إحصائيات المبيعات والأصناف الأكثر طلباً">
-                    <i class="fa-solid fa-rotate-left"></i> تصفير التقارير والمبيعات
-                </button>
                 <a href="/api/export/sales-excel" target="_blank" class="pin-btn" style="margin: 0; width: auto; padding: 8px 18px; background: #16A34A; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 800;">
                     <i class="fa-solid fa-file-excel"></i> تصدير المبيعات إلى Excel (.xlsx)
                 </a>
-        </div>
-
-        <!-- Net Profit & Cost Summary (Executive Financial KPI) -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px;">
-            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #E2D9CF; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size: 11px; font-weight: 800; color: #666; margin-bottom: 4px;"><i class="fa-solid fa-sack-dollar" style="color: #0284C7;"></i> إجمالي المبيعات (Revenue)</div>
-                <div style="font-size: 20px; font-weight: 900; color: var(--primary-espresso);" id="kpiGrossSales">0 ج</div>
-            </div>
-            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #FCA5A5; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size: 11px; font-weight: 800; color: #DC2626; margin-bottom: 4px;"><i class="fa-solid fa-boxes-stacked"></i> تكلفة الخامات (Food Cost)</div>
-                <div style="font-size: 20px; font-weight: 900; color: #DC2626;" id="kpiTotalCogs">0 ج</div>
-            </div>
-            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #FCD34D; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size: 11px; font-weight: 800; color: #D97706; margin-bottom: 4px;"><i class="fa-solid fa-receipt"></i> المصروفات اليومية</div>
-                <div style="font-size: 20px; font-weight: 900; color: #D97706;" id="kpiTotalExpenses">0 ج</div>
-            </div>
-            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #C7D2FE; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size: 11px; font-weight: 800; color: #4F46E5; margin-bottom: 4px;"><i class="fa-solid fa-users-gear"></i> رواتب وسلف الموظفين</div>
-                <div style="font-size: 20px; font-weight: 900; color: #4F46E5;" id="kpiTotalSalaries">0 ج</div>
-            </div>
-            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #FCA5A5; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size: 11px; font-weight: 800; color: #DC2626; margin-bottom: 4px;"><i class="fa-solid fa-trash-can"></i> خسائر الهالك والعجز</div>
-                <div style="font-size: 20px; font-weight: 900; color: #DC2626;" id="kpiTotalWaste">0 ج</div>
-            </div>
-            <div id="kpiNetCard" style="background: #F0FDF4; padding: 14px; border-radius: 14px; border: 2px solid #22C55E; text-align: center; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);">
-                <div style="font-size: 11px; font-weight: 900; color: #15803D; margin-bottom: 4px;"><i class="fa-solid fa-chart-line"></i> صافي الربح الفعلي (Net Profit)</div>
-                <div style="font-size: 22px; font-weight: 900; color: #16A34A;" id="kpiNetProfit">0 ج</div>
-            </div>
-            <div style="background: #FAF5FF; padding: 14px; border-radius: 14px; border: 1.5px solid #D8B4FE; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-                <div style="font-size: 11px; font-weight: 800; color: #7E22CE; margin-bottom: 4px;"><i class="fa-solid fa-percent"></i> نسبة هامش الربح</div>
-                <div style="font-size: 20px; font-weight: 900; color: #6B21A8;" id="kpiProfitMargin">0%</div>
-            </div>
-        </div>
-
-        <!-- Analytics Grid -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;">
-            <!-- Top Sellers Card -->
-            <div style="background: white; border-radius: 16px; padding: 18px; border: 1px solid var(--border-color); box-shadow: 0 3px 12px rgba(43, 24, 16, 0.05);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                    <h4 style="font-size: 15px; font-weight: 900; margin: 0; color: var(--primary-espresso);"><i class="fa-solid fa-trophy" style="color: var(--cezar-gold);"></i> الأصناف الأكثر مبيعاً (Top Best Sellers)</h4>
-                    <button onclick="resetAnalyticsData()" style="background: #FEE2E2; color: #DC2626; border: 1px solid #FCA5A5; border-radius: 8px; padding: 3px 10px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="تصفير عدادات الأصناف الأكثر مبيعاً">
-                        <i class="fa-solid fa-rotate-left"></i> تصفير
-                    </button>
-                </div>
-                <div id="topSellersList" style="display: flex; flex-direction: column; gap: 10px;">
-                    <!-- Rendered by JS -->
-                </div>
-            </div>
-
-            <!-- Peak Hours Card -->
-            <div style="background: white; border-radius: 16px; padding: 18px; border: 1px solid var(--border-color); box-shadow: 0 3px 12px rgba(43, 24, 16, 0.05);">
-                <h4 style="font-size: 15px; font-weight: 900; margin-bottom: 14px; color: var(--primary-espresso);"><i class="fa-solid fa-fire" style="color: var(--cezar-orange);"></i> ساعات الذروة اليومية (Peak Hours)</h4>
-                <div id="peakHoursChart" style="display: flex; align-items: flex-end; gap: 4px; height: 180px; padding-top: 10px; border-bottom: 2px solid var(--border-color);">
-                    <!-- Rendered by JS bars -->
-                </div>
-                <div style="display: flex; justify-content: space-between; font-size: 10px; color: #888; font-weight: 800; margin-top: 6px;">
-                    <span>12 ص</span>
-                    <span>4 فجراً</span>
-                    <span>8 ص</span>
-                    <span>12 ظ</span>
-                    <span>4 عصراً</span>
-                    <span>8 م</span>
-                    <span>11 م</span>
-                </div>
             </div>
         </div>
 
         <!-- ==================================================== -->
         <!-- ADVANCED GENERAL REPORTS (التقارير العامة المتقدمة والمبيعات والراكدة) -->
         <!-- ==================================================== -->
-        <div style="background: white; border-radius: 16px; padding: 20px; border: 1.5px solid var(--border-color); box-shadow: 0 3px 12px rgba(43, 24, 16, 0.05); margin-top: 20px;">
+        <div id="advReportsCard" style="background: white; border-radius: 16px; padding: 20px; border: 1.5px solid var(--border-color); box-shadow: 0 3px 12px rgba(43, 24, 16, 0.05); margin-bottom: 18px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; border-bottom: 1.5px solid #EDE8E1; padding-bottom: 12px;">
                 <div>
                     <h4 style="font-size: 17px; font-weight: 900; margin: 0; color: var(--primary-espresso); display: flex; align-items: center; gap: 8px;">
@@ -1621,7 +1809,6 @@
                         <option value="all">الكل (صالة / سفري)</option>
                         <option value="صالة">صالة</option>
                         <option value="تيك أواي">تيك أواي</option>
-                        <option value="دليفري">دليفري</option>
                     </select>
                 </div>
                 <div>
@@ -1678,6 +1865,83 @@
                         <!-- Populated by JS -->
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <!-- Net Profit & Cost Summary (Executive Financial KPI) -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px;">
+            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #E2D9CF; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="font-size: 11px; font-weight: 800; color: #666; margin-bottom: 4px;"><i class="fa-solid fa-sack-dollar" style="color: #0284C7;"></i> إجمالي المبيعات (Revenue)</div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--primary-espresso);" id="kpiGrossSales">0 ج</div>
+                <div style="font-size: 10px; color: #0284C7; font-weight: 700; margin-top: 2px;" id="kpiDepositsNote"></div>
+            </div>
+            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #FCA5A5; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="font-size: 11px; font-weight: 800; color: #DC2626; margin-bottom: 4px;"><i class="fa-solid fa-boxes-stacked"></i> تكلفة الخامات (Food Cost)</div>
+                <div style="font-size: 20px; font-weight: 900; color: #DC2626;" id="kpiTotalCogs">0 ج</div>
+            </div>
+            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #FCD34D; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="font-size: 11px; font-weight: 800; color: #D97706; margin-bottom: 4px;"><i class="fa-solid fa-receipt"></i> المصروفات اليومية</div>
+                <div style="font-size: 20px; font-weight: 900; color: #D97706;" id="kpiTotalExpenses">0 ج</div>
+            </div>
+            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #C7D2FE; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="font-size: 11px; font-weight: 800; color: #4F46E5; margin-bottom: 4px;"><i class="fa-solid fa-users-gear"></i> حصة الرواتب للفترة</div>
+                <div style="font-size: 20px; font-weight: 900; color: #4F46E5;" id="kpiTotalSalaries">0 ج</div>
+                <div style="font-size: 10px; color: #6366F1; margin-top: 2px;" id="kpiSalariesNote"></div>
+            </div>
+            <div style="background: white; padding: 14px; border-radius: 14px; border: 1.5px solid #FCA5A5; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="font-size: 11px; font-weight: 800; color: #DC2626; margin-bottom: 4px;"><i class="fa-solid fa-trash-can"></i> خسائر الهالك والعجز</div>
+                <div style="font-size: 20px; font-weight: 900; color: #DC2626;" id="kpiTotalWaste">0 ج</div>
+            </div>
+            <div id="kpiNetCard" style="background: #F0FDF4; padding: 14px; border-radius: 14px; border: 2px solid #22C55E; text-align: center; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);">
+                <div style="font-size: 11px; font-weight: 900; color: #15803D; margin-bottom: 4px;"><i class="fa-solid fa-chart-line"></i> صافي الربح الفعلي (Net Profit)</div>
+                <div style="font-size: 22px; font-weight: 900; color: #16A34A;" id="kpiNetProfit">0 ج</div>
+            </div>
+            <div style="background: #FAF5FF; padding: 14px; border-radius: 14px; border: 1.5px solid #D8B4FE; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="font-size: 11px; font-weight: 800; color: #7E22CE; margin-bottom: 4px;"><i class="fa-solid fa-percent"></i> نسبة هامش الربح</div>
+                <div style="font-size: 20px; font-weight: 900; color: #6B21A8;" id="kpiProfitMargin">0%</div>
+            </div>
+        </div>
+
+        <!-- Analytics Grid -->
+        <div class="analytics-two-col">
+            <!-- Top Sellers Card -->
+            <div style="background: white; border-radius: 16px; padding: 18px; border: 1px solid var(--border-color); box-shadow: 0 3px 12px rgba(43, 24, 16, 0.05);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <h4 style="font-size: 15px; font-weight: 900; margin: 0; color: var(--primary-espresso);"><i class="fa-solid fa-trophy" style="color: var(--cezar-gold);"></i> الأصناف الأكثر مبيعاً (Top Best Sellers)</h4>
+                </div>
+                <div id="topSellersList" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Peak Hours Card -->
+            <div style="background: white; border-radius: 16px; padding: 18px; border: 1px solid var(--border-color); box-shadow: 0 3px 12px rgba(43, 24, 16, 0.05);">
+                <h4 style="font-size: 15px; font-weight: 900; margin: 0 0 4px; color: var(--primary-espresso);"><i class="fa-solid fa-fire" style="color: var(--cezar-orange);"></i> ساعات الذروة اليومية (Peak Hours)</h4>
+                <div id="peakHoursSubtitle" style="font-size: 11px; font-weight: 700; color: #6B7280; margin-bottom: 10px;">
+                    توزيع عدد الطلبات على مدار 24 ساعة (العمود البرتقالي يمثل ساعة الذروة الأعلى)
+                </div>
+                <div style="display: flex; align-items: stretch; gap: 8px;">
+                    <div id="peakHoursYAxisTitle" style="writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 800; color: #57534E; text-align: center; white-space: nowrap;">
+                        عدد الطلبات
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div id="peakHoursChart" style="display: flex; align-items: flex-end; gap: 4px; height: 180px; padding-top: 10px; border-bottom: 2px solid var(--border-color);">
+                            <!-- Rendered by JS bars -->
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 10px; color: #888; font-weight: 800; margin-top: 6px;">
+                            <span>12 ص</span>
+                            <span>4 فجراً</span>
+                            <span>8 ص</span>
+                            <span>12 ظ</span>
+                            <span>4 عصراً</span>
+                            <span>8 م</span>
+                            <span>11 م</span>
+                        </div>
+                        <div id="peakHoursXAxisTitle" style="text-align: center; font-size: 11px; font-weight: 800; color: #57534E; margin-top: 6px;">
+                            الساعة خلال اليوم (توقيت 24 ساعة)
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -2189,34 +2453,57 @@
             </div>
         </div>
 
-        <!-- Owner Sub-Tabs Navigation Pills -->
-        <div style="display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; flex-wrap: wrap; background: white; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-color);">
-            <button class="filter-pill active" id="pillOwnerProfile" onclick="switchOwnerSubTab('profile')">
-                <i class="fa-solid fa-store" style="color: var(--cezar-orange);"></i> هوية وبيانات الكافيه
-            </button>
-            <button class="filter-pill" id="pillOwnerReceipt" onclick="switchOwnerSubTab('receipt')">
-                <i class="fa-solid fa-receipt" style="color: #059669;"></i> الفاتورة الحرارية والرسوم
-            </button>
-            <button class="filter-pill" id="pillOwnerMenu" onclick="switchOwnerSubTab('menu')">
-                <i class="fa-solid fa-sliders" style="color: #6f42c1;"></i> المنيو وتعديل الأسعار الجماعي
-            </button>
-            <button class="filter-pill" id="pillOwnerTables" onclick="switchOwnerSubTab('tables')">
-                <i class="fa-solid fa-chair" style="color: #0284C7;"></i> الصالة وسعات الترابيزات
-            </button>
-            <button class="filter-pill" id="pillOwnerAudio" onclick="switchOwnerSubTab('audio')">
-                <i class="fa-solid fa-volume-high" style="color: #D97706;"></i> التنبيهات والأصوات الحية
-            </button>
-            <button class="filter-pill" id="pillOwnerMaintenance" onclick="switchOwnerSubTab('maintenance')">
-                <i class="fa-solid fa-database" style="color: #DC2626;"></i> النسخ الاحتياطي والصيانة
-            </button>
-            <button class="filter-pill" id="pillOwnerSecurity" onclick="switchOwnerSubTab('security')" style="border: 1.5px solid #DC2626; color: #B91C1C; font-weight: 900;">
-                <i class="fa-solid fa-shield-halved" style="color: #DC2626;"></i> سجل الرقابة ومنع التلاعب 🛡️
-                <span id="badgeVoidCount" style="background: #DC2626; color: white; border-radius: 8px; padding: 1px 7px; font-size: 11px; font-weight: 900; margin-right: 4px; display: none;">0</span>
-            </button>
-            <button class="filter-pill" id="pillOwnerSessions" onclick="switchOwnerSubTab('sessions')" style="border: 1.5px solid #2563EB; color: #1D4ED8; font-weight: 900;">
-                <i class="fa-solid fa-laptop-mobile"></i> الأجهزة والجلسات النشطة 🟢
-                <span id="badgeActiveDevicesCount" style="background: #2563EB; color: white; border-radius: 8px; padding: 1px 7px; font-size: 11px; font-weight: 900; margin-right: 4px;">1</span>
-            </button>
+        <!-- Owner Sub-Tabs Organized in 3 Clear Sections -->
+        <div id="ownerSectionsNav" class="owner-sections-grid">
+            <div class="owner-section-box" id="ownerSecShop">
+                <div class="owner-section-title">
+                    <i class="fa-solid fa-store" style="color: var(--cezar-orange);"></i> 1. إعدادات المحل والصالة
+                </div>
+                <div class="owner-section-pills">
+                    <button class="filter-pill active" id="pillOwnerProfile" onclick="switchOwnerSubTab('profile')">
+                        <i class="fa-solid fa-store" style="color: var(--cezar-orange);"></i> هوية وبيانات الكافيه
+                    </button>
+                    <button class="filter-pill" id="pillOwnerReceipt" onclick="switchOwnerSubTab('receipt')">
+                        <i class="fa-solid fa-receipt" style="color: #059669;"></i> الفاتورة الحرارية والرسوم
+                    </button>
+                    <button class="filter-pill" id="pillOwnerTables" onclick="switchOwnerSubTab('tables')">
+                        <i class="fa-solid fa-chair" style="color: #0284C7;"></i> الصالة وسعات الترابيزات
+                    </button>
+                    <button class="filter-pill" id="pillOwnerAudio" onclick="switchOwnerSubTab('audio')">
+                        <i class="fa-solid fa-volume-high" style="color: #D97706;"></i> التنبيهات والأصوات الحية
+                    </button>
+                </div>
+            </div>
+
+            <div class="owner-section-box" id="ownerSecMenu">
+                <div class="owner-section-title">
+                    <i class="fa-solid fa-sliders" style="color: #6f42c1;"></i> 2. المنيو والأسعار
+                </div>
+                <div class="owner-section-pills">
+                    <button class="filter-pill" id="pillOwnerMenu" onclick="switchOwnerSubTab('menu')">
+                        <i class="fa-solid fa-sliders" style="color: #6f42c1;"></i> المنيو وتعديل الأسعار الجماعي والمزدوجة
+                    </button>
+                </div>
+            </div>
+
+            <div class="owner-section-box" id="ownerSecSecurity">
+                <div class="owner-section-title">
+                    <i class="fa-solid fa-shield-halved" style="color: #DC2626;"></i> 3. النسخ الاحتياطي والأمان
+                </div>
+                <div class="owner-section-pills">
+                    <button class="filter-pill" id="pillOwnerMaintenance" onclick="switchOwnerSubTab('maintenance')">
+                        <i class="fa-solid fa-database" style="color: #DC2626;"></i> النسخ الاحتياطي والصيانة
+                    </button>
+                    <button class="filter-pill" id="pillOwnerSecurity" onclick="switchOwnerSubTab('security')" style="border: 1.5px solid #DC2626; color: #B91C1C; font-weight: 900;">
+                        <i class="fa-solid fa-shield-halved" style="color: #DC2626;"></i> سجل الرقابة ومنع التلاعب 🛡️
+                        <span id="badgeVoidCount" style="background: #DC2626; color: white; border-radius: 8px; padding: 1px 7px; font-size: 11px; font-weight: 900; margin-right: 4px; display: none;">0</span>
+                    </button>
+                    <button class="filter-pill" id="pillOwnerSessions" onclick="switchOwnerSubTab('sessions')" style="border: 1.5px solid #2563EB; color: #1D4ED8; font-weight: 900;">
+                        <i class="fa-solid fa-laptop-mobile"></i> الأجهزة والجلسات النشطة 🟢
+                        <span id="badgeActiveDevicesCount" style="background: #2563EB; color: white; border-radius: 8px; padding: 1px 7px; font-size: 11px; font-weight: 900; margin-right: 4px;">1</span>
+                    </button>
+                </div>
+            </div>
         </div>
 
         <!-- 1. Store Profile & Branding -->
@@ -2277,6 +2564,63 @@
                     <button class="pin-btn" onclick="saveOwnerProfileSettings()" style="width: auto; padding: 10px 28px; margin: 0; font-size: 13px;">
                         <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات الهوية والعلامة التجارية
                     </button>
+                </div>
+            </div>
+
+            <!-- End-of-Day Owner Report (WhatsApp & Email) -->
+            <div id="ownerDailyReportCard" style="background: white; border: 1.5px solid var(--border-color); border-radius: 16px; padding: 20px; margin-top: 16px; box-shadow: 0 4px 14px rgba(43, 24, 16, 0.04);">
+                <h3 style="font-size: 16px; font-weight: 900; color: var(--primary-espresso); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-paper-plane" style="color: #16A34A;"></i> التقرير اليومي التلقائي للمالك (واتساب وإيميل)
+                </h3>
+                <p style="font-size: 12px; color: #666; font-weight: 700; margin-bottom: 14px;">
+                    إرسال ملخص مبيعات اليوم وصافي الدخل وعربون الحجوزات وتنبيهات المخزون إلى واتساب أو إيميل المالك.
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                    <div>
+                        <label style="font-size: 12px; font-weight: 800; color: #555;">رقم واتساب المالك (بالكود الدولي):</label>
+                        <input type="text" id="setOwnerReportWhatsapp" class="form-control" placeholder="201012345678">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 800; color: #555;">إيميل المالك لاستلام التقرير:</label>
+                        <input type="email" id="setOwnerReportEmail" class="form-control" placeholder="owner@cezarcoffee.com">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 800; color: #555;">خادم SMTP (اختياري للإيميل):</label>
+                        <input type="text" id="setSmtpHost" class="form-control" placeholder="smtp.gmail.com">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 800; color: #555;">منفذ SMTP:</label>
+                        <input type="number" id="setSmtpPort" class="form-control" placeholder="587">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 800; color: #555;">بريد الإرسال (SMTP User):</label>
+                        <input type="text" id="setSmtpUser" class="form-control" placeholder="noreply@cezarcoffee.com">
+                    </div>
+                    <div>
+                        <label style="font-size: 12px; font-weight: 800; color: #555;">كلمة مرور التطبيق (SMTP Password):</label>
+                        <input type="password" id="setSmtpPassword" class="form-control" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+                    <button type="button" class="pin-btn" onclick="saveOwnerReportSettings()" style="width: auto; margin: 0; padding: 8px 18px; font-size: 12px; background: var(--primary-espresso);">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ إعدادات التقرير
+                    </button>
+                    <button type="button" class="pin-btn" onclick="sendOwnerDailyReport('whatsapp', true)" style="width: auto; margin: 0; padding: 8px 18px; font-size: 12px; background: #16A34A;">
+                        <i class="fa-brands fa-whatsapp"></i> معاينة وإرسال واتساب (اختبار)
+                    </button>
+                    <button type="button" class="pin-btn" onclick="sendOwnerDailyReport('email', true)" style="width: auto; margin: 0; padding: 8px 18px; font-size: 12px; background: #0284C7;">
+                        <i class="fa-solid fa-envelope"></i> إرسال تقرير تجريبي بالإيميل
+                    </button>
+                </div>
+
+                <div id="ownerDailyReportPreviewBox" style="display: none; margin-top: 14px; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 12px;">
+                    <div id="ownerDailyReportStatus" style="font-size: 12px; font-weight: 800; color: #0F172A; margin-bottom: 8px;"></div>
+                    <pre id="ownerDailyReportText" style="white-space: pre-wrap; font-family: inherit; font-size: 12px; color: #334155; margin: 0 0 8px;"></pre>
+                    <a id="ownerDailyReportWaLink" href="#" target="_blank" style="display: none; background: #16A34A; color: white; padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 800; text-decoration: none;">
+                        <i class="fa-brands fa-whatsapp"></i> فتح رسالة التقرير في واتساب
+                    </a>
                 </div>
             </div>
         </div>
@@ -2521,6 +2865,47 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Dual Pricing Editor (Owner Only) -->
+            <div id="ownerDualPricingCard" style="background: white; border: 1.5px solid var(--border-color); border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 900; color: var(--primary-espresso); margin: 0; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-tags" style="color: #059669;"></i> جدول التسعير المزدوج (سعر الصالة / سعر التيك أواي)
+                            <span style="background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; padding: 2px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 800;">صلاحية المالك فقط</span>
+                        </h3>
+                        <p style="font-size: 12px; color: #64748B; margin: 4px 0 0;">عدّل سعر الصالة وسعر التيك أواي لكل صنف في جدول واحد ثم اضغط حفظ الأسعار.</p>
+                    </div>
+                    <button id="btnSaveDualPrices" onclick="saveDualPricesTable()" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit;">
+                        <i class="fa-solid fa-floppy-disk"></i> حفظ جميع الأسعار
+                    </button>
+                </div>
+
+                <div id="dualPriceSaveResult" style="display: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 800; margin-bottom: 12px;"></div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                    <input type="text" id="dualPriceSearch" class="form-control" placeholder="ابحث باسم الصنف..." oninput="renderDualPricesTable()" style="flex: 2; min-width: 180px;">
+                    <select id="dualPriceCatFilter" class="form-control" onchange="renderDualPricesTable()" style="flex: 1; min-width: 150px;">
+                        <option value="all">كل الأقسام</option>
+                    </select>
+                </div>
+
+                <div style="overflow-x: auto; max-height: 460px; border: 1px solid #E2E8F0; border-radius: 12px;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px;">
+                        <thead style="position: sticky; top: 0; background: #F8FAFC; z-index: 2;">
+                            <tr style="border-bottom: 2px solid #CBD5E1; text-align: right;">
+                                <th style="padding: 10px 12px; font-weight: 900; color: #1E293B;">الصنف</th>
+                                <th style="padding: 10px 12px; font-weight: 900; color: #475569;">القسم</th>
+                                <th style="padding: 10px 12px; font-weight: 900; color: #EA580C; width: 140px;">سعر الصالة (ج.م)</th>
+                                <th style="padding: 10px 12px; font-weight: 900; color: #059669; width: 140px;">سعر التيك أواي (ج.م)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dualPricesTableBody">
+                            <tr><td colspan="4" style="text-align: center; padding: 24px; color: #64748B;">جاري تحميل جدول الأسعار...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
         <!-- 4. Tables Floor Master -->
@@ -2724,9 +3109,20 @@
                 <p style="font-size: 12.5px; color: #991B1B; line-height: 1.6; margin-bottom: 16px;">
                     يتيح للمدير العام تصفير الحركات والعمليات المالية والطلبات والمصروفات لبدء موسم تشغيلي جديد، مع **الحفاظ التام 100% على أصناف المنيو، الأسعار، المخزون، بيانات الموظفين، والإعدادات**، مع حماية برمز PIN تأكيدي لمنع أي خطأ.
                 </p>
-                <button class="pin-btn" onclick="resetTestDataSafe()" style="background: #DC2626; color: white; padding: 12px 26px; font-size: 13.5px; font-weight: 900; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); margin: 0;">
-                    <i class="fa-solid fa-circle-radiation"></i> فتح معالج تصفير النظام وإعادة الضبط
-                </button>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="pin-btn" onclick="clearAllOrders()" style="background: #B91C1C; color: white; padding: 11px 18px; font-size: 13px; font-weight: 900; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin: 0; width: auto;">
+                        <i class="fa-solid fa-trash-can"></i> تصفير الطلبات التجريبية
+                    </button>
+                    <button class="pin-btn" onclick="resetAnalyticsData()" style="background: #EA580C; color: white; padding: 11px 18px; font-size: 13px; font-weight: 900; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin: 0; width: auto;">
+                        <i class="fa-solid fa-rotate-left"></i> تصفير التقارير والمبيعات والأكثر مبيعاً
+                    </button>
+                    <button class="pin-btn" onclick="cleanSpecificTestData()" style="background: #0F172A; color: white; padding: 11px 18px; font-size: 13px; font-weight: 900; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin: 0; width: auto;">
+                        <i class="fa-solid fa-broom"></i> تنظيف البيانات التجريبية (العميل الجديد)
+                    </button>
+                    <button class="pin-btn" onclick="resetTestDataSafe()" style="background: #DC2626; color: white; padding: 11px 22px; font-size: 13px; font-weight: 900; border-radius: 10px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); margin: 0; width: auto;">
+                        <i class="fa-solid fa-circle-radiation"></i> فتح معالج تصفير النظام وإعادة الضبط
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -3384,6 +3780,50 @@
                 <button class="pin-btn" onclick="promptMergeTables()" style="margin: 0; background: #6f42c1; font-size: 12px;">
                     <i class="fa-solid fa-code-merge"></i> دمج مع ترابيزة ثانية
                 </button>
+                <button class="pin-btn" id="btnModalSplitBill" onclick="openSplitBillModal()" style="margin: 0; background: #D97706; font-size: 12px; grid-column: 1 / -1;">
+                    <i class="fa-solid fa-scissors"></i> تقسيم الفاتورة (بالتساوي أو حسب الأصناف)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Split Bill Modal -->
+    <div class="pin-modal-overlay" id="splitBillModal" style="display: none; z-index: 10050;">
+        <div class="pin-card" style="max-width: 460px; width: 94%; max-height: 88vh; overflow-y: auto; text-align: right;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #EEE; padding-bottom: 8px;">
+                <h3 style="font-size: 16px; font-weight: 900; color: var(--primary-espresso); margin: 0;">
+                    <i class="fa-solid fa-scissors" style="color: #D97706;"></i> تقسيم فاتورة <span id="splitBillTableLabel">ترابيزة</span>
+                </h3>
+                <button onclick="closeModal('splitBillModal')" style="border: none; background: #eee; width: 28px; height: 28px; border-radius: 50%; font-weight: 900; cursor: pointer;">&times;</button>
+            </div>
+
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                <button type="button" id="btnSplitModeEqual" class="filter-pill active" onclick="setSplitBillMode('equal')" style="flex: 1; font-size: 12px;">تقسيم بالتساوي</button>
+                <button type="button" id="btnSplitModeItems" class="filter-pill" onclick="setSplitBillMode('items')" style="flex: 1; font-size: 12px;">تقسيم حسب الأصناف</button>
+            </div>
+
+            <!-- Equal Split Panel -->
+            <div id="splitEqualPanel">
+                <label style="font-size: 12px; font-weight: 800; color: #555;">عدد الأفراد / الفواتير:</label>
+                <div style="display: flex; gap: 8px; margin: 6px 0 12px;">
+                    <input type="number" id="splitEqualParts" value="2" min="2" max="20" class="form-control" style="flex: 1;">
+                    <button type="button" class="pin-btn" onclick="calculateEqualSplit()" style="margin: 0; width: auto; padding: 8px 16px; background: #D97706;">احسب</button>
+                </div>
+                <div id="splitEqualResults" style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 800;"></div>
+            </div>
+
+            <!-- Item-Based Split Panel -->
+            <div id="splitItemsPanel" style="display: none;">
+                <div style="font-size: 12px; font-weight: 800; color: #555; margin-bottom: 6px;">اختر الأصناف المطلوب فصلها وتسويتها الآن:</div>
+                <div id="splitItemsList" style="max-height: 220px; overflow-y: auto; border: 1px solid #E5E7EB; border-radius: 10px; padding: 8px; margin-bottom: 10px;"></div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 900; margin-bottom: 10px;">
+                    <span>إجمالي الجزء المحدد: <span id="splitSelectedTotal" style="color: #16A34A;">0 ج</span></span>
+                    <span>المتبقي على الطاولة: <span id="splitRemainingTotal" style="color: #DC2626;">0 ج</span></span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="pin-btn" onclick="settleSelectedSplitItems('كاش')" style="margin: 0; flex: 1; background: #16A34A; font-size: 12px;">تحصيل المحدد كاش + طباعة</button>
+                    <button type="button" class="pin-btn" onclick="settleSelectedSplitItems('فيزا')" style="margin: 0; flex: 1; background: #0284C7; font-size: 12px;">تحصيل المحدد فيزا + طباعة</button>
+                </div>
             </div>
         </div>
     </div>
@@ -3397,9 +3837,16 @@
             </div>
 
             <!-- Paper Size Selector -->
-            <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 12px;">
+            <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 8px;">
                 <button id="btnPaper80" onclick="setReceiptWidth(80, this)" class="filter-pill active" style="padding: 4px 12px; font-size: 11px;">80mm (كاشير قياسي)</button>
                 <button id="btnPaper58" onclick="setReceiptWidth(58, this)" class="filter-pill" style="padding: 4px 12px; font-size: 11px;">58mm (طابعة ميني)</button>
+            </div>
+
+            <!-- Cashier Single-Printer Mode (Both Receipt & Order Ticket) -->
+            <div id="receiptPrintModeBar" style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
+                <button type="button" id="btnPrintModeBoth" onclick="setReceiptPrintMode('both', this)" class="filter-pill active" style="padding: 4px 10px; font-size: 11px;">الكل (فاتورة + تذكرة طلب)</button>
+                <button type="button" id="btnPrintModeReceipt" onclick="setReceiptPrintMode('receipt', this)" class="filter-pill" style="padding: 4px 10px; font-size: 11px;">فاتورة العميل فقط</button>
+                <button type="button" id="btnPrintModeOrder" onclick="setReceiptPrintMode('order', this)" class="filter-pill" style="padding: 4px 10px; font-size: 11px;">تذكرة الطلب فقط</button>
             </div>
 
             <div id="printableReceipt" class="receipt-slip">
@@ -4312,6 +4759,28 @@
             }
         }
 
+        function toggleHeaderMenu(forceStateOrEvent) {
+            if (forceStateOrEvent && typeof forceStateOrEvent.stopPropagation === 'function') {
+                forceStateOrEvent.stopPropagation();
+            }
+            const dd = document.getElementById('headerMenuDropdown');
+            if (!dd) return;
+            if (forceStateOrEvent === false) {
+                dd.classList.remove('open');
+            } else if (forceStateOrEvent === true) {
+                dd.classList.add('open');
+            } else {
+                dd.classList.toggle('open');
+            }
+        }
+        document.addEventListener('click', function(e) {
+            const wrap = document.getElementById('headerMenuWrapper');
+            const dd = document.getElementById('headerMenuDropdown');
+            if (wrap && dd && !wrap.contains(e.target)) {
+                dd.classList.remove('open');
+            }
+        });
+
         // Audio System
         function unlockAudioManual() {
             try {
@@ -4322,9 +4791,16 @@
                 }
                 const audio = document.getElementById('audioNewOrder');
                 if (audio) { audio.currentTime = 0; audio.play().catch(() => {}); }
-                document.getElementById('audioUnlockBanner').innerHTML = '✅ تم تفعيل واختبار صوت الجرس بنجاح!';
-                document.getElementById('audioUnlockBanner').style.background = '#28a745';
-                setTimeout(() => { document.getElementById('audioUnlockBanner').style.display = 'none'; }, 2000);
+                localStorage.setItem('cezar_audio_prompt_dismissed', 'true');
+                localStorage.setItem('cezar_sound_enabled', 'true');
+                soundAlertsEnabled = true;
+                if (typeof applySoundButtonUI === 'function') applySoundButtonUI();
+                const banner = document.getElementById('audioUnlockBanner');
+                if (banner) {
+                    banner.innerHTML = '✅ تم تفعيل واختبار صوت الجرس بنجاح!';
+                    banner.style.background = '#28a745';
+                    setTimeout(() => { banner.style.display = 'none'; }, 1800);
+                }
             } catch(e) {}
         }
 
@@ -4574,6 +5050,147 @@
             }
         }
 
+        async function moveOrderToTable(orderId, currentTable) {
+            const targetStr = prompt(`نقل الطلب #${orderId} ${currentTable ? `(من ترابيزة ${currentTable})` : ''} إلى ترابيزة رقم:`);
+            if (!targetStr) return;
+            const toTable = parseInt(targetStr.trim());
+            if (isNaN(toTable) || toTable <= 0) {
+                alert('يرجى إدخال رقم ترابيزة صحيح');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/orders/${orderId}/move-table`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to_table: toTable })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    alert('✅ ' + data.message);
+                    if (typeof fetchOrders === 'function') fetchOrders();
+                    if (typeof fetchTablesStatus === 'function') fetchTablesStatus();
+                } else {
+                    alert('خطأ: ' + (data.detail || 'تعذر نقل الطلب'));
+                }
+            } catch (e) {
+                alert('تعذر الاتصال بالسيرفر');
+            }
+        }
+
+        var splitBillLines = [];
+        var splitBillGrandTotal = 0;
+
+        async function openSplitBillModal() {
+            const tableNum = currentModalTable || currentActiveTableNum;
+            if (!tableNum) {
+                alert('يرجى تحديد الترابيزة أولاً!');
+                return;
+            }
+            document.getElementById('splitBillTableLabel').textContent = `ترابيزة ${tableNum}`;
+            document.getElementById('splitBillModal').style.display = 'flex';
+            setSplitBillMode('equal');
+            await calculateEqualSplit();
+        }
+
+        function setSplitBillMode(mode) {
+            document.getElementById('btnSplitModeEqual').classList.toggle('active', mode === 'equal');
+            document.getElementById('btnSplitModeItems').classList.toggle('active', mode === 'items');
+            document.getElementById('splitEqualPanel').style.display = mode === 'equal' ? 'block' : 'none';
+            document.getElementById('splitItemsPanel').style.display = mode === 'items' ? 'block' : 'none';
+            if (mode === 'items') renderSplitItemsChecklist();
+        }
+
+        async function calculateEqualSplit() {
+            const tableNum = currentModalTable || currentActiveTableNum;
+            const parts = Math.max(2, parseInt(document.getElementById('splitEqualParts').value || 2));
+            try {
+                const res = await fetch(`/api/tables/${tableNum}/split-bill`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ mode: 'equal', parts })
+                });
+                const data = await res.json();
+                const box = document.getElementById('splitEqualResults');
+                if (!res.ok) {
+                    box.innerHTML = `<span style="color:#DC2626;">${data.detail || 'لا توجد طلبات نشطة'}</span>`;
+                    return;
+                }
+                splitBillLines = data.lines || [];
+                splitBillGrandTotal = Number(data.grand_total || 0);
+                box.innerHTML = `
+                    <div style="margin-bottom: 6px;">إجمالي الطاولة: <strong>${data.grand_total} ج</strong> ÷ ${data.parts}</div>
+                    ${(data.splits || []).map(s => `
+                        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed #FDE68A;">
+                            <span>${s.label}</span>
+                            <span style="color:#B45309;">${s.amount} ج</span>
+                        </div>
+                    `).join('')}
+                `;
+            } catch (e) {
+                alert('تعذر الاتصال بالسيرفر');
+            }
+        }
+
+        function renderSplitItemsChecklist() {
+            const listEl = document.getElementById('splitItemsList');
+            if (!listEl) return;
+            if (!splitBillLines.length) {
+                listEl.innerHTML = '<div style="color:#888; text-align:center; padding:12px;">لا توجد أصناف للتقسيم</div>';
+                return;
+            }
+            listEl.innerHTML = splitBillLines.map((it, idx) => `
+                <label style="display:flex; justify-content:space-between; align-items:center; padding:6px 4px; border-bottom:1px solid #F3F4F6; cursor:pointer; font-size:12px; font-weight:700;">
+                    <span><input type="checkbox" class="split-item-chk" data-idx="${idx}" data-price="${it.price}" onchange="recalcSplitItemsTotal()" style="margin-left:6px;"> ${it.text}</span>
+                    <span style="color:#D97706;">${it.price} ج</span>
+                </label>
+            `).join('');
+            recalcSplitItemsTotal();
+        }
+
+        function recalcSplitItemsTotal() {
+            let sel = 0;
+            document.querySelectorAll('.split-item-chk:checked').forEach(c => {
+                sel += Number(c.getAttribute('data-price') || 0);
+            });
+            sel = Math.round(sel * 100) / 100;
+            const rem = Math.max(0, Math.round((splitBillGrandTotal - sel) * 100) / 100);
+            document.getElementById('splitSelectedTotal').textContent = sel + ' ج';
+            document.getElementById('splitRemainingTotal').textContent = rem + ' ج';
+        }
+
+        async function settleSelectedSplitItems(paymentMethod) {
+            const tableNum = currentModalTable || currentActiveTableNum;
+            const indices = Array.from(document.querySelectorAll('.split-item-chk:checked')).map(c => parseInt(c.getAttribute('data-idx')));
+            if (!indices.length) {
+                alert('اختر صنفاً واحداً على الأقل');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/tables/${tableNum}/split-bill`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mode: 'items',
+                        selected_indices: indices,
+                        settle_selected: true,
+                        payment_method: paymentMethod
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert('خطأ: ' + (data.detail || 'تعذر تقسيم الفاتورة'));
+                    return;
+                }
+                closeModal('splitBillModal');
+                closeModal('tableActionModal');
+                if (typeof fetchTablesStatus === 'function') fetchTablesStatus();
+                if (typeof fetchOrders === 'function') fetchOrders();
+                if (data.split_order_id) openThermalReceiptForOrder(data.split_order_id);
+            } catch (e) {
+                alert('تعذر الاتصال بالسيرفر');
+            }
+        }
+
         function switchTab(tabName, btnEl) {
             // Strict Role-Based Access Control (RBAC) Guard
             if (currentUserRole === 'cashier') {
@@ -4660,16 +5277,24 @@
                 newOrdersList.forEach(o => { window._prevOrdersMap[o.id] = o.status; });
     
 
-                // Stats
-                document.getElementById('statTotalOrders').textContent = data.stats.total_orders || 0;
-                document.getElementById('statTotalSales').textContent = (data.stats.total_sales || 0) + ' ج';
-                document.getElementById('statPendingOrders').textContent = data.stats.pending_orders || 0;
-                document.getElementById('ordersCountBadge').textContent = data.stats.pending_orders || 0;
+                // Unified active/live orders calculation from the exact same orders array
+                const nonCancelledOrders = allOrders.filter(o => o.status !== 'ملغي');
+                const activeOrders = nonCancelledOrders.filter(o =>
+                    ['جديد', 'جاري التحضير', 'قيد التحضير', 'نداء ويتر'].includes(o.status) ||
+                    (o.status && o.status.startsWith('طلب حساب'))
+                );
 
-                // Pill Counts
-                const hallOrders = allOrders.filter(o => (o.order_type === 'صالة' || !o.order_type) && o.table_number > 0);
-                const twOrders = allOrders.filter(o => o.order_type === 'تيك أواي' || o.table_number === 0);
-                if (document.getElementById('pillCountAll')) document.getElementById('pillCountAll').textContent = allOrders.length;
+                // Stats (today's orders count for statTotalOrders, unified active count for pending)
+                const todayOrdCnt = (data.stats.today_orders !== undefined ? data.stats.today_orders : data.stats.total_orders) || 0;
+                document.getElementById('statTotalOrders').textContent = todayOrdCnt;
+                document.getElementById('statTotalSales').textContent = (data.stats.total_sales || 0) + ' ج';
+                document.getElementById('statPendingOrders').textContent = activeOrders.length;
+                document.getElementById('ordersCountBadge').textContent = activeOrders.length;
+
+                // Pill Counts (from same non-cancelled source)
+                const hallOrders = nonCancelledOrders.filter(o => (o.order_type === 'صالة' || !o.order_type) && o.table_number > 0);
+                const twOrders = nonCancelledOrders.filter(o => o.order_type === 'تيك أواي' || o.table_number === 0);
+                if (document.getElementById('pillCountAll')) document.getElementById('pillCountAll').textContent = nonCancelledOrders.length;
                 if (document.getElementById('pillCountHall')) document.getElementById('pillCountHall').textContent = hallOrders.length;
                 if (document.getElementById('pillCountTakeaway')) document.getElementById('pillCountTakeaway').textContent = twOrders.length;
 
@@ -4708,10 +5333,10 @@
             const container = document.getElementById('ordersList');
             container.innerHTML = '';
 
-            let list = allOrders;
+            let list = allOrders.filter(o => o.status !== 'ملغي');
             if (activeFilter === 'hall') list = list.filter(o => (o.order_type === 'صالة' || !o.order_type) && o.table_number > 0);
             else if (activeFilter === 'takeaway') list = list.filter(o => o.order_type === 'تيك أواي' || o.table_number === 0);
-            else if (activeFilter === 'new') list = list.filter(o => o.status === 'جديد' || o.status === 'نداء ويتر' || (o.status && o.status.startsWith('طلب حساب')));
+            else if (activeFilter === 'new') list = list.filter(o => ['جديد', 'جاري التحضير', 'قيد التحضير', 'نداء ويتر'].includes(o.status) || (o.status && o.status.startsWith('طلب حساب')));
             else if (activeFilter === 'sales') list = list.filter(o => o.total_price > 0 && o.status !== 'ملغي');
 
             if (list.length === 0) {
@@ -4803,9 +5428,14 @@
                                 <option value="ملغي" ${o.status === 'ملغي' ? 'selected' : ''}>إلغاء الطلب</option>
                             </select>
 
-                            <button onclick="openThermalReceiptForOrder(${o.id})" style="background: var(--primary-espresso); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;" title="طباعة ريسيت">
+                            <button onclick="openThermalReceiptForOrder(${o.id})" style="background: var(--primary-espresso); color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;" title="طباعة فاتورة وتذكرة طلب">
                                 <i class="fa-solid fa-print"></i>
                             </button>
+                            ${(o.status !== 'تمت التسوية' && o.status !== 'ملغي') ? `
+                                <button onclick="moveOrderToTable(${o.id}, ${o.table_number || 0})" style="background: #0284C7; color: white; border: none; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer;" title="نقل الطلب لترابيزة أخرى بدون إعادة إدخال">
+                                    <i class="fa-solid fa-right-left"></i> نقل لطاولة
+                                </button>
+                            ` : ''}
                         </div>
                         ${(o.table_number && o.table_number > 0 && o.status !== 'تمت التسوية' && o.status !== 'ملغي') ? `
                             <button onclick="settleTableDirectly(${o.table_number})" style="width: 100%; margin-top: 6px; background: linear-gradient(135deg, #2E7D32, #1B5E20); color: white; border: none; padding: 7px 10px; border-radius: 8px; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 2px 6px rgba(46,125,50,0.25);" title="حاسب وسوّي حساب الترابيزة بالكامل وأفرغها فوراً لزبون جديد">
@@ -4859,12 +5489,40 @@
             }
         }
 
+        function _askOwnerPasswordForReset(actionTitle) {
+            const role = (sessionStorage.getItem('cezar_role') || currentUserRole || '').toLowerCase();
+            if (role !== 'admin') {
+                alert('⛔ هذه العملية متاحة للمالك فقط (Owner Only).');
+                return null;
+            }
+            const pwd = prompt(`🔐 تأكيد أمني (${actionTitle}):\nأدخل كلمة مرور المالك للمتابعة:`);
+            if (!pwd || !pwd.trim()) {
+                alert('تم إلغاء العملية.');
+                return null;
+            }
+            return { role, password: pwd.trim() };
+        }
+
         async function clearAllOrders() {
-            if (confirm('هل تريد تصفير جميع الطلبات وبدء وردية جديدة؟')) {
-                silenceActiveAlarm();
-                await fetch('/api/orders/clear-all', { method: 'POST' });
-                lastKnownOrderIds.clear();
-                fetchOrders();
+            const auth = _askOwnerPasswordForReset('تصفير الطلبات التجريبية');
+            if (!auth) return;
+            try {
+                const res = await fetch('/api/orders/clear-all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-User-Role': auth.role },
+                    body: JSON.stringify({ password: auth.password })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    silenceActiveAlarm();
+                    lastKnownOrderIds.clear();
+                    alert('✅ ' + (data.message || 'تم تصفير الطلبات بنجاح!'));
+                    fetchOrders();
+                } else {
+                    alert('❌ ' + (data.detail || 'فشل التصفير'));
+                }
+            } catch (e) {
+                alert('تعذر الاتصال بالسيرفر');
             }
         }
 
@@ -4874,6 +5532,14 @@
         var posCatalogItems = [];
         var posSelectedCategory = 'الكل';
         var posCurrentType = 'صالة';
+
+        function getPosItemPrice(item) {
+            if (!item) return 0;
+            if (posCurrentType === 'تيك أواي') {
+                return Number(item.takeaway_price !== undefined && item.takeaway_price !== null ? item.takeaway_price : (item.price || 0));
+            }
+            return Number(item.dine_in_price !== undefined && item.dine_in_price !== null ? item.dine_in_price : (item.price || 0));
+        }
 
         function setPosOrderType(type) {
             posCurrentType = type;
@@ -4887,17 +5553,24 @@
                 if (btnHall) { btnHall.style.border = '1px solid #D1D5DB'; btnHall.style.background = '#F9FAFB'; btnHall.style.color = '#4B5563'; }
                 if (hallFields) hallFields.style.display = 'none';
                 if (twFields) twFields.style.display = 'block';
-                // Switch POS category pills to 'تيك أواي' automatically if present
-                const twBtn = Array.from(document.querySelectorAll('#posCategoryPills .filter-pill')).find(b => b.textContent.includes('تيك أواي'));
-                if (twBtn) filterPosByCategory('تيك أواي', twBtn);
             } else {
                 if (btnHall) { btnHall.style.border = '2px solid var(--cezar-orange)'; btnHall.style.background = '#FFF7ED'; btnHall.style.color = 'var(--cezar-orange)'; }
                 if (btnTw) { btnTw.style.border = '1px solid #D1D5DB'; btnTw.style.background = '#F9FAFB'; btnTw.style.color = '#4B5563'; }
                 if (hallFields) hallFields.style.display = 'block';
                 if (twFields) twFields.style.display = 'none';
-                const allBtn = document.querySelector('#posCategoryPills .filter-pill');
-                if (allBtn) filterPosByCategory('الكل', allBtn);
             }
+
+            // Update prices of items already in cart immediately when switching order type
+            if (Array.isArray(posCartItems) && posCartItems.length > 0) {
+                posCartItems.forEach(cartItem => {
+                    const catalogMatch = posCatalogItems.find(c => c.id === cartItem.id || c.name === cartItem.name);
+                    if (catalogMatch) {
+                        cartItem.price = getPosItemPrice(catalogMatch);
+                    }
+                });
+            }
+
+            renderPosCatalogGrid();
             renderPosCart();
         }
 
@@ -4910,9 +5583,8 @@
                 pillsContainer.innerHTML = `<button class="filter-pill active" onclick="filterPosByCategory('الكل', this)">الكل</button>`;
 
                 for (let cat in data.categories) {
-                    const isTw = (cat === 'تيك أواي');
-                    const badgeStyle = isTw ? 'style="border-color: #D97706; color: #B45309; font-weight: 900;"' : '';
-                    pillsContainer.innerHTML += `<button class="filter-pill" ${badgeStyle} onclick="filterPosByCategory('${cat}', this)">${isTw ? '🛍️ ' + cat : cat}</button>`;
+                    if (cat === 'تيك أواي') continue;
+                    pillsContainer.innerHTML += `<button class="filter-pill" onclick="filterPosByCategory('${cat}', this)">${cat}</button>`;
                     data.categories[cat].forEach(item => posCatalogItems.push(item));
                 }
 
@@ -4948,7 +5620,8 @@
                 const div = document.createElement('div');
                 div.className = 'pos-item-card';
                 div.onclick = () => addPosItemToCart(item);
-                const priceDisplay = item.price === 0 ? '<span style="color: #DC2626; font-size: 11px; font-weight: 900;">غير مسعر (0 ج)</span>' : `${item.price} ج`;
+                const activePrice = getPosItemPrice(item);
+                const priceDisplay = activePrice === 0 ? '<span style="color: #DC2626; font-size: 11px; font-weight: 900;">غير مسعر (0 ج)</span>' : `${activePrice} ج`;
                 div.innerHTML = `
                     <div class="pos-item-name">${item.name}</div>
                     <div class="pos-item-price">${priceDisplay}</div>
@@ -4958,9 +5631,9 @@
         }
 
         function addPosItemToCart(item) {
-            let itemPrice = item.price;
+            let itemPrice = getPosItemPrice(item);
             if (itemPrice === 0) {
-                const entered = prompt(`الصنف (${item.name}) غير مسعر بالتيك أواي حالياً.\nأدخل سعر البيع الآن بالجنيه (أو اتركه 0):`, '0');
+                const entered = prompt(`الصنف (${item.name}) غير مسعر حالياً.\nأدخل سعر البيع الآن بالجنيه (أو اتركه 0):`, '0');
                 if (entered !== null && !isNaN(parseFloat(entered))) {
                     itemPrice = parseFloat(entered);
                 }
@@ -4968,6 +5641,7 @@
             const existing = posCartItems.find(i => i.id === item.id);
             if (existing) {
                 existing.quantity += 1;
+                existing.price = itemPrice;
             } else {
                 posCartItems.push({ id: item.id, name: item.name, price: itemPrice, quantity: 1 });
             }
@@ -5009,7 +5683,48 @@
             document.getElementById('posCartSubtotal').textContent = subtotal + ' ج';
             // hall tables only
             document.getElementById('posCartGrandTotal').textContent = grandTotal + ' ج';
+
+            const totalQty = posCartItems.reduce((acc, it) => acc + (it.quantity || 1), 0);
+            const mobCnt = document.getElementById('posMobileCartCount');
+            const mobTot = document.getElementById('posMobileCartTotal');
+            if (mobCnt) mobCnt.textContent = totalQty;
+            if (mobTot) mobTot.textContent = grandTotal + ' ج';
         }
+
+        function togglePosCartDrawer(open) {
+            const drawer = document.getElementById('posCartDrawer');
+            const backdrop = document.getElementById('posCartBackdrop');
+            if (!drawer) return;
+            if (open) {
+                drawer.classList.add('drawer-open');
+                if (backdrop) backdrop.classList.add('active');
+            } else {
+                drawer.classList.remove('drawer-open');
+                if (backdrop) backdrop.classList.remove('active');
+            }
+        }
+
+        // Mobile Smart Header Hide-on-Scroll (prevents header from covering content on 390px screens)
+        (function initMobileHeaderScroll() {
+            let lastScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            function handleScroll() {
+                const navbar = document.querySelector('.navbar');
+                if (!navbar) return;
+                if (window.innerWidth > 768) {
+                    navbar.classList.remove('nav-hidden-mobile');
+                    return;
+                }
+                const curY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+                if (curY > 60 && curY > lastScrollY) {
+                    navbar.classList.add('nav-hidden-mobile');
+                } else if (curY < lastScrollY || curY <= 20) {
+                    navbar.classList.remove('nav-hidden-mobile');
+                }
+                lastScrollY = curY;
+            }
+            window.addEventListener('scroll', handleScroll, { passive: true });
+            document.body.addEventListener('scroll', handleScroll, { passive: true });
+        })();
 
         function resetPosCart() {
             if (!posCartItems || posCartItems.length === 0) return;
@@ -6135,7 +6850,18 @@
             } catch(e) {}
         }
 
+        var currentReceiptPrintMode = 'both';
+        var lastRenderedSlip = null;
+
+        function setReceiptPrintMode(mode, btnEl) {
+            currentReceiptPrintMode = mode || 'both';
+            document.querySelectorAll('#receiptPrintModeBar .filter-pill').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            if (lastRenderedSlip) renderReceiptSlip(lastRenderedSlip);
+        }
+
         function renderReceiptSlip(slip) {
+            lastRenderedSlip = slip;
             const container = document.getElementById('printableReceipt');
             const cafeName = currentOwnerSettings.cafe_name_en || 'ceZar COFFEE';
             const tagline = currentOwnerSettings.cafe_tagline || 'Specialty Coffee & Roastery';
@@ -6144,51 +6870,74 @@
             const phone = ''; // Removed as requested
             const wifiHtml = ''; // Removed as requested
 
-            container.innerHTML = `
-                <h2>${cafeName}</h2>
-                <div style="font-size: 11px; text-align: center; margin-bottom: 2px;">${tagline}</div>
-                <div style="font-size: 10px; text-align: center; margin-bottom: 6px; color: #555;">${header}</div>
-                ${phone}
-                <div class="divider"></div>
-                <div style="font-size: 12px; margin-bottom: 4px;">
-                    <div><strong>نوع الطلب:</strong> ${slip.type || 'طلب'} (${slip.headerInfo || ''})</div>
-                    ${slip.orderId ? `<div><strong>رقم الأوردر:</strong> #${slip.orderId}</div>` : ''}
-                    <div><strong>التاريخ والوقت:</strong> ${slip.date}</div>
-                </div>
-                <div class="divider"></div>
-                <div style="font-size: 12px; font-weight: bold; white-space: pre-line; line-height: 1.6;">
-                    ${slip.items}
-                </div>
-                <div class="divider"></div>
-                <div style="font-size: 15px; font-weight: 900; display: flex; justify-content: space-between;">
-                    <span>الإجمالي:</span>
-                    <span>${slip.total} جنيه</span>
-                </div>
-                <div style="font-size: 11px; margin-top: 4px;">
-                    طريقة الدفع: ${slip.paymentMethod || 'كاش 💵'}
-                </div>
-                ${wifiHtml}
-                <div class="divider"></div>
-                <div style="text-align: center; font-size: 11px; margin-top: 6px;">
-                    ${footer}
-                </div>
+            const showReceipt = (currentReceiptPrintMode === 'both' || currentReceiptPrintMode === 'receipt');
+            const showOrder = (currentReceiptPrintMode === 'both' || currentReceiptPrintMode === 'order');
 
-                <div class="divider"></div>
-                <div style="text-align: center; margin-top: 8px; padding-top: 6px; font-size: 10px; color: #111; line-height: 1.5; border-top: 1px dotted #333;">
-                    <div style="font-weight: 900; font-size: 11px; color: #000; letter-spacing: 0.3px;">
-                        🏢 Sanad Digital | سند لتطوير البرمجيات
+            const customerReceiptHtml = showReceipt ? `
+                <div id="printableCustomerReceipt">
+                    <h2>${cafeName}</h2>
+                    <div style="font-size: 11px; text-align: center; margin-bottom: 2px;">${tagline}</div>
+                    <div style="font-size: 10px; text-align: center; margin-bottom: 6px; color: #555;">${header}</div>
+                    ${phone}
+                    <div class="divider"></div>
+                    <div style="font-size: 12px; margin-bottom: 4px;">
+                        <div><strong>نوع الطلب:</strong> ${slip.type || 'طلب'} (${slip.headerInfo || ''})</div>
+                        ${slip.orderId ? `<div><strong>رقم الأوردر:</strong> #${slip.orderId}</div>` : ''}
+                        <div><strong>التاريخ والوقت:</strong> ${slip.date}</div>
                     </div>
-                    <div style="font-weight: 800; font-size: 10px; margin-top: 2px; color: #222;">
-                        تم تطوير النظام بواسطة: م/ محمد الدباح
+                    <div class="divider"></div>
+                    <div style="font-size: 12px; font-weight: bold; white-space: pre-line; line-height: 1.6;">
+                        ${slip.items}
                     </div>
-                    <div style="font-size: 9.5px; color: #444; margin-top: 1px;">
-                        لحلول إدارة المطاعم والكافيهات
+                    <div class="divider"></div>
+                    <div style="font-size: 15px; font-weight: 900; display: flex; justify-content: space-between;">
+                        <span>الإجمالي:</span>
+                        <span>${slip.total} جنيه</span>
                     </div>
-                    <div style="font-size: 10px; font-weight: 900; margin-top: 3px; direction: ltr; display: inline-block;">
-                        <span style="direction: rtl;">📱 واتساب / اتصال:</span> <strong>01501084747</strong>
+                    <div style="font-size: 11px; margin-top: 4px;">
+                        طريقة الدفع: ${slip.paymentMethod || 'كاش 💵'}
+                    </div>
+                    ${wifiHtml}
+                    <div class="divider"></div>
+                    <div style="text-align: center; font-size: 11px; margin-top: 6px;">
+                        ${footer}
+                    </div>
+
+                    <div class="divider"></div>
+                    <div style="text-align: center; margin-top: 8px; padding-top: 6px; font-size: 10px; color: #111; line-height: 1.5; border-top: 1px dotted #333;">
+                        <div style="font-weight: 900; font-size: 11px; color: #000; letter-spacing: 0.3px;">
+                            🏢 Sanad Digital | سند لتطوير البرمجيات
+                        </div>
+                        <div style="font-weight: 800; font-size: 10px; margin-top: 2px; color: #222;">
+                            تم تطوير النظام بواسطة: م/ محمد الدباح
+                        </div>
+                        <div style="font-size: 9.5px; color: #444; margin-top: 1px;">
+                            لحلول إدارة المطاعم والكافيهات
+                        </div>
+                        <div style="font-size: 10px; font-weight: 900; margin-top: 3px; direction: ltr; display: inline-block;">
+                            <span style="direction: rtl;">📱 واتساب / اتصال:</span> <strong>01501084747</strong>
+                        </div>
                     </div>
                 </div>
-            `;
+            ` : '';
+
+            const orderTicketHtml = showOrder ? `
+                <div id="printableOrderTicket" style="${showReceipt ? 'margin-top: 14px; padding-top: 12px; border-top: 2px dashed #000;' : ''}">
+                    <div style="text-align: center; font-size: 13px; font-weight: 900; margin-bottom: 4px;">
+                        ✂️ تذكرة تحضير الطلب (طابعة الكاشير)
+                    </div>
+                    <div style="font-size: 12px; font-weight: 800; text-align: center; margin-bottom: 6px;">
+                        ${slip.type || 'طلب'} — ${slip.headerInfo || ''} ${slip.orderId ? `| #${slip.orderId}` : ''}
+                    </div>
+                    <div style="font-size: 11px; text-align: center; color: #444; margin-bottom: 6px;">${slip.date}</div>
+                    <div class="divider"></div>
+                    <div style="font-size: 14px; font-weight: 900; white-space: pre-line; line-height: 1.7;">
+                        ${slip.items}
+                    </div>
+                </div>
+            ` : '';
+
+            container.innerHTML = customerReceiptHtml + orderTicketHtml;
         }
 
         function closeReceiptModal() {
@@ -6225,90 +6974,63 @@
         function renderAdminCategoryPills(categoriesMap) {
             const container = document.getElementById('adminMenuCategoryPills');
             if (!container) return;
-            const cats = Object.keys(categoriesMap || {});
-            const sortedCats = ['الكل'];
-            if (cats.includes('تيك أواي')) sortedCats.push('تيك أواي');
-            cats.forEach(c => { if (c !== 'تيك أواي') sortedCats.push(c); });
+            const cats = Object.keys(categoriesMap || {}).filter(c => c !== 'تيك أواي');
+            const sortedCats = ['الكل', ...cats];
 
             container.innerHTML = sortedCats.map(cat => {
-                const isTw = (cat === 'تيك أواي');
                 const isActive = (adminMenuSelectedCategory === cat);
-                let btnStyle = isActive
+                const btnStyle = isActive
                     ? 'background: var(--primary-espresso); color: white; border-color: var(--primary-espresso);'
                     : 'background: white; color: #4B5563; border-color: #D1D5DB;';
-                if (isTw && !isActive) {
-                    btnStyle = 'background: #FEF3C7; color: #92400E; border-color: #FDE68A; font-weight: 900;';
-                }
-                const label = isTw ? '🛍️ قسم التيك أواي' : cat;
-                return `<button type="button" class="filter-pill ${isActive ? 'active' : ''}" style="${btnStyle} font-size: 12px; padding: 6px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; white-space: nowrap; border: 1.5px solid;" onclick="filterAdminMenuByCategory('${cat}')">${label}</button>`;
+                return `<button type="button" class="filter-pill ${isActive ? 'active' : ''}" style="${btnStyle} font-size: 12px; padding: 6px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; white-space: nowrap; border: 1.5px solid;" onclick="filterAdminMenuByCategory('${cat}')">${cat}</button>`;
             }).join('');
         }
 
         function filterAdminMenuByCategory(cat) {
             adminMenuSelectedCategory = cat;
             renderAdminMenu();
-            // Re-render pills visual active state
             document.querySelectorAll('#adminMenuCategoryPills .filter-pill').forEach(b => {
-                if (b.textContent.includes(cat) || (cat === 'الكل' && b.textContent === 'الكل')) {
+                if (b.textContent.trim() === cat) {
                     b.classList.add('active');
                     b.style.background = 'var(--primary-espresso)';
                     b.style.color = 'white';
                     b.style.borderColor = 'var(--primary-espresso)';
                 } else {
                     b.classList.remove('active');
-                    if (b.textContent.includes('التيك أواي')) {
-                        b.style.background = '#FEF3C7';
-                        b.style.color = '#92400E';
-                        b.style.borderColor = '#FDE68A';
-                    } else {
-                        b.style.background = 'white';
-                        b.style.color = '#4B5563';
-                        b.style.borderColor = '#D1D5DB';
-                    }
+                    b.style.background = 'white';
+                    b.style.color = '#4B5563';
+                    b.style.borderColor = '#D1D5DB';
                 }
             });
         }
 
-        async function syncTakeawayCatalog() {
-            try {
-                const res = await fetch('/api/menu-items/sync-takeaway', { method: 'POST' });
-                const data = await res.json();
-                alert(data.message || 'تمت مزامنة قسم التيك أواي بنجاح!');
-                fetchAdminMenu();
-            } catch(e) {
-                alert('حدث خطأ أثناء المزامنة');
-            }
-        }
-
-        async function quickSaveItemPrice(id, newPrice, inputEl = null) {
+        async function quickSaveDualItemPrice(id, field, newPrice, inputEl = null) {
             const p = parseFloat(newPrice);
             if (isNaN(p) || p < 0) {
                 alert('يرجى كتابة رقم سعر صحيح!');
                 return;
             }
+            const payload = {};
+            payload[field] = p;
+            if (field === 'dine_in_price') payload['price'] = p;
             try {
                 const res = await fetch(`/api/menu-items/${id}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ price: p })
+                    body: JSON.stringify(payload)
                 });
                 if (res.ok) {
                     const item = adminMenuItems.find(i => i.id === id);
-                    if (item) item.price = p;
+                    if (item) {
+                        item[field] = p;
+                        if (field === 'dine_in_price') item.price = p;
+                    }
                     if (inputEl) {
                         inputEl.style.borderColor = '#10B981';
                         inputEl.style.background = '#F0FDF4';
                         inputEl.style.color = '#047857';
                     }
-                    const badge = document.getElementById(`unpricedBadge_${id}`);
-                    if (badge) badge.style.display = p === 0 ? 'inline-block' : 'none';
-                    // Update count
-                    const twItems = adminMenuItems.filter(i => i.category === 'تيك أواي');
-                    const unpriced = twItems.filter(i => i.price === 0).length;
-                    const twCountEl = document.getElementById('takeawayCountText');
-                    if (twCountEl) {
-                        twCountEl.textContent = `${twItems.length} صنف ${unpriced > 0 ? `(منها ${unpriced} بدون سعر)` : ''}`;
-                    }
+                    if (typeof fetchPosCatalog === 'function') fetchPosCatalog();
                 }
             } catch(e) {}
         }
@@ -6322,7 +7044,7 @@
             const tbody = document.getElementById('adminMenuTableBody');
             tbody.innerHTML = '';
 
-            let list = adminMenuItems;
+            let list = adminMenuItems.filter(i => i.category !== 'تيك أواي');
             if (adminMenuSelectedCategory !== 'الكل') {
                 list = list.filter(i => i.category === adminMenuSelectedCategory);
             }
@@ -6332,30 +7054,29 @@
 
             list.forEach(item => {
                 const tr = document.createElement('tr');
-                const isTw = (item.category === 'تيك أواي');
-                const isZero = (item.price === 0 || !item.price);
-                const catBadge = isTw
-                    ? `<span style="background: #FEF3C7; color: #92400E; padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 11px; border: 1px solid #FDE68A;"><i class="fa-solid fa-bag-shopping"></i> تيك أواي</span>`
-                    : `<span style="background: #FDFBF7; padding: 2px 8px; border-radius: 6px; border: 1px solid #ddd; font-size: 11px;">${item.category}</span>`;
+                const dPrice = item.dine_in_price !== undefined && item.dine_in_price !== null ? item.dine_in_price : (item.price || 0);
+                const tPrice = item.takeaway_price !== undefined && item.takeaway_price !== null ? item.takeaway_price : (item.price || 0);
+                const catBadge = `<span style="background: #FDFBF7; padding: 2px 8px; border-radius: 6px; border: 1px solid #ddd; font-size: 11px;">${item.category}</span>`;
 
                 tr.innerHTML = `
-                    <td>
-                        <strong>${item.name}</strong>
-                        ${isTw ? '<div style="font-size: 10px; color: #78350F; font-weight: 700;">سعر سفري خاص</div>' : ''}
-                    </td>
+                    <td><strong>${item.name}</strong></td>
                     <td>${catBadge}</td>
                     <td>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <input type="number" step="any" min="0" value="${item.price}" 
-                                id="priceInput_${item.id}"
-                                onchange="quickSaveItemPrice(${item.id}, this.value, this)" 
-                                onkeydown="if(event.key==='Enter') quickSaveItemPrice(${item.id}, this.value, this)"
-                                style="width: 75px; text-align: center; padding: 5px; border: 1.5px solid ${isZero ? '#EF4444' : '#10B981'}; border-radius: 6px; font-weight: 900; font-size: 13px; background: ${isZero ? '#FEF2F2' : '#F0FDF4'}; color: ${isZero ? '#DC2626' : '#047857'};"
-                                title="اكتب السعر واضغط Enter أو اخرج من الخانة للحفظ التلقائي">
-                            <span style="font-weight: 800; font-size: 12px;">ج</span>
-                            <span id="unpricedBadge_${item.id}" style="color: #DC2626; font-size: 10px; font-weight: 800; ${isZero ? '' : 'display: none;'}">
-                                ⚠️ لم يسعر
-                            </span>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <input type="number" step="any" min="0" value="${dPrice}" 
+                                onchange="quickSaveDualItemPrice(${item.id}, 'dine_in_price', this.value, this)" 
+                                onkeydown="if(event.key==='Enter') quickSaveDualItemPrice(${item.id}, 'dine_in_price', this.value, this)"
+                                style="width: 72px; text-align: center; padding: 5px; border: 1.5px solid #FDBA74; border-radius: 6px; font-weight: 900; font-size: 13px; background: #FFF7ED; color: #C2410C;">
+                            <span style="font-weight: 800; font-size: 11px;">ج</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <input type="number" step="any" min="0" value="${tPrice}" 
+                                onchange="quickSaveDualItemPrice(${item.id}, 'takeaway_price', this.value, this)" 
+                                onkeydown="if(event.key==='Enter') quickSaveDualItemPrice(${item.id}, 'takeaway_price', this.value, this)"
+                                style="width: 72px; text-align: center; padding: 5px; border: 1.5px solid #6EE7B7; border-radius: 6px; font-weight: 900; font-size: 13px; background: #ECFDF5; color: #047857;">
+                            <span style="font-weight: 800; font-size: 11px;">ج</span>
                         </div>
                     </td>
                     <td>
@@ -6425,11 +7146,33 @@
             fetchCurrentShift();
             fetchTablesStatus();
             fetchAnalytics();
+            fetchMainLowStockAlerts();
             if (typeof filterTablesReport === 'function') filterTablesReport('today');
             fetchEmployees();
             if (!isPolling) {
                 isPolling = true;
                 setInterval(fetchOrders, 3000); // 3-second live orders polling
+            }
+        }
+
+        async function fetchMainLowStockAlerts() {
+            try {
+                const res = await fetch('/api/inventory');
+                const data = await res.json();
+                const banner = document.getElementById('mainLowStockBanner');
+                const textEl = document.getElementById('mainLowStockText');
+                if (!banner || !textEl) return;
+                const alerts = data.low_stock_alerts || [];
+                if (alerts.length > 0) {
+                    const names = alerts.slice(0, 3).map(a => `${a.name} (${a.current_stock} ${a.unit})`).join('، ');
+                    const extra = alerts.length > 3 ? ` +${alerts.length - 3} أخرى` : '';
+                    textEl.textContent = `تنبيه نقص مخزون (${alerts.length} صنف): ${names}${extra}`;
+                    banner.style.display = 'flex';
+                } else {
+                    banner.style.display = 'none';
+                }
+            } catch (e) {
+                console.error('fetchMainLowStockAlerts error', e);
             }
         }
 
@@ -7400,7 +8143,7 @@
                 'least_sellers': 'تقرير الأصناف الأقل مبيعاً (الأصناف الراكدة)',
                 'top_sellers': 'تقرير الأصناف الأكثر طلباً ومبيعاً',
                 'by_category': 'تقرير مبيعات الأقسام الرئيسية والفرعية',
-                'by_type': 'تقرير مبيعات الصالة مقابل التيك واي والدليفري'
+                'by_type': 'تقرير مبيعات الصالة مقابل التيك أواي'
             };
 
             const s = currentAdvRepData.summary || {};
@@ -7731,9 +8474,18 @@
                 const margin = Number(data.profit_margin_pct !== undefined ? data.profit_margin_pct : (gross > 0 ? ((net / gross) * 100).toFixed(1) : 0));
 
                 if (document.getElementById('kpiGrossSales')) document.getElementById('kpiGrossSales').textContent = `${gross} ج`;
+                if (document.getElementById('kpiDepositsNote')) {
+                    const dep = Number(data.reservation_deposits || 0);
+                    document.getElementById('kpiDepositsNote').textContent = dep > 0 ? `(شامل ${dep} ج عربون حجوزات)` : '';
+                }
                 if (document.getElementById('kpiTotalCogs')) document.getElementById('kpiTotalCogs').textContent = `${cogs} ج`;
                 if (document.getElementById('kpiTotalExpenses')) document.getElementById('kpiTotalExpenses').textContent = `${exp} ج`;
                 if (document.getElementById('kpiTotalSalaries')) document.getElementById('kpiTotalSalaries').textContent = `${sal} ج`;
+                if (document.getElementById('kpiSalariesNote')) {
+                    const mPay = Number(data.monthly_payroll || 0);
+                    const pDays = Number(data.period_days || 1);
+                    document.getElementById('kpiSalariesNote').textContent = `(${pDays} يوم من ${mPay} ج/شهر)`;
+                }
                 if (document.getElementById('kpiTotalWaste')) document.getElementById('kpiTotalWaste').textContent = `${waste} ج`;
                 if (document.getElementById('kpiNetProfit')) document.getElementById('kpiNetProfit').textContent = `${net} ج`;
                 if (document.getElementById('kpiProfitMargin')) document.getElementById('kpiProfitMargin').textContent = `${margin}%`;
@@ -7807,7 +8559,30 @@
         // ====================================================
         // LIVE CHIME & SOUND ALERTS SYNTHESIZER
         // ====================================================
-        var soundAlertsEnabled = true;
+        var soundAlertsEnabled = (localStorage.getItem('cezar_sound_enabled') !== 'false');
+
+        function applySoundButtonUI() {
+            const icon = document.getElementById('soundIcon');
+            const text = document.getElementById('soundText');
+            const btn = document.getElementById('btnSoundToggle');
+            if (soundAlertsEnabled) {
+                if (icon) { icon.className = 'fa-solid fa-volume-high'; icon.style.color = '#4ADE80'; }
+                if (text) text.textContent = 'الأصوات: مفعّلة';
+                if (btn) { btn.style.background = 'rgba(74, 222, 128, 0.15)'; btn.style.borderColor = 'rgba(74, 222, 128, 0.3)'; }
+            } else {
+                if (icon) { icon.className = 'fa-solid fa-volume-xmark'; icon.style.color = '#EF4444'; }
+                if (text) text.textContent = 'الأصوات: صامت';
+                if (btn) { btn.style.background = 'rgba(239, 68, 68, 0.15)'; btn.style.borderColor = 'rgba(239, 68, 68, 0.35)'; }
+            }
+        }
+
+        (function initSavedSoundAndBannerState() {
+            applySoundButtonUI();
+            if (localStorage.getItem('cezar_audio_prompt_dismissed') === 'true') {
+                const banner = document.getElementById('audioUnlockBanner');
+                if (banner) banner.style.display = 'none';
+            }
+        })();
 
         function playChimeSound(type) {
             if (!soundAlertsEnabled) return;
@@ -7889,15 +8664,13 @@
 
         function toggleAudioAlerts() {
             soundAlertsEnabled = !soundAlertsEnabled;
-            const icon = document.getElementById('soundIcon');
-            const text = document.getElementById('soundText');
+            localStorage.setItem('cezar_sound_enabled', soundAlertsEnabled ? 'true' : 'false');
+            localStorage.setItem('cezar_audio_prompt_dismissed', 'true');
+            const banner = document.getElementById('audioUnlockBanner');
+            if (banner) banner.style.display = 'none';
+            applySoundButtonUI();
             if (soundAlertsEnabled) {
-                if (icon) { icon.className = 'fa-solid fa-volume-high'; icon.style.color = '#4ADE80'; }
-                if (text) text.textContent = 'الأصوات: مفعّلة';
                 playChimeSound('order');
-            } else {
-                if (icon) { icon.className = 'fa-solid fa-volume-xmark'; icon.style.color = '#EF4444'; }
-                if (text) text.textContent = 'الأصوات: صامت';
             }
         }
 
@@ -8541,12 +9314,15 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
         }
 
         async function resetAnalyticsData() {
-            if (!confirm('⚠️ تحذير: هل أنت متأكد من تصفير بيانات التقارير وإحصائيات الأصناف الأكثر مبيعاً؟\nسيتم حذف سجلات المبيعات القديمة لتصفير العدادات والبدء من الصفر.')) {
-                return;
-            }
+            const auth = _askOwnerPasswordForReset('تصفير التقارير والمبيعات والأكثر مبيعاً');
+            if (!auth) return;
 
             try {
-                const res = await fetch('/api/analytics/reset', { method: 'POST' });
+                const res = await fetch('/api/analytics/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-User-Role': auth.role },
+                    body: JSON.stringify({ password: auth.password })
+                });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {
                     alert('✅ ' + (data.message || 'تم تصفير بيانات التقارير والمبيعات بنجاح!'));
@@ -9893,7 +10669,9 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
             } catch (e) {
                 console.warn('Backup stats fetch fallback:', e);
                 if (typeof allOrders !== 'undefined' && document.getElementById('bkpStatOrders')) document.getElementById('bkpStatOrders').textContent = allOrders.length;
-                if (typeof adminMenuItems !== 'undefined' && document.getElementById('bkpStatMenu')) document.getElementById('bkpStatMenu').textContent = adminMenuItems.length;
+                if (typeof adminMenuItems !== 'undefined' && document.getElementById('bkpStatMenu')) {
+                    document.getElementById('bkpStatMenu').textContent = adminMenuItems.filter(i => i.category !== 'تيك أواي').length;
+                }
                 if (typeof allInventoryRawItems !== 'undefined' && document.getElementById('bkpStatInventory')) document.getElementById('bkpStatInventory').textContent = allInventoryRawItems.length;
                 if (typeof allEmployees !== 'undefined' && document.getElementById('bkpStatEmployees')) document.getElementById('bkpStatEmployees').textContent = allEmployees.length;
             }
@@ -9914,6 +10692,7 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                 document.getElementById('pillOwnerMenu').classList.add('active');
                 document.getElementById('ownerSubMenu').style.display = 'block';
                 populateBulkPriceCategories();
+                loadDualPricesTable();
             } else if (sub === 'tables') {
                 document.getElementById('pillOwnerTables').classList.add('active');
                 document.getElementById('ownerSubTables').style.display = 'block';
@@ -9944,6 +10723,138 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                 const oSes = document.getElementById('ownerSubSessions');
                 if (oSes) oSes.style.display = 'block';
                 loadActiveSessions();
+            }
+        }
+
+        var dualPricingItems = [];
+
+        async function loadDualPricesTable() {
+            const tbody = document.getElementById('dualPricesTableBody');
+            const role = (sessionStorage.getItem('cezar_role') || currentUserRole || '').toLowerCase();
+            if (!tbody) return;
+            if (role !== 'admin') {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:24px; color:#DC2626; font-weight:800;">⛔ هذه الصفحة متاحة للمالك فقط (Owner Only)</td></tr>';
+                const btn = document.getElementById('btnSaveDualPrices');
+                if (btn) btn.style.display = 'none';
+                return;
+            }
+            try {
+                const res = await fetch('/api/owner/dual-prices', {
+                    headers: { 'X-User-Role': role }
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    dualPricingItems = data.items || [];
+                    const catSel = document.getElementById('dualPriceCatFilter');
+                    if (catSel) {
+                        const prev = catSel.value || 'all';
+                        const cats = Array.from(new Set(dualPricingItems.map(i => i.category).filter(Boolean)));
+                        catSel.innerHTML = '<option value="all">كل الأقسام (' + dualPricingItems.length + ' صنف)</option>' +
+                            cats.map(c => `<option value="${c}">${c}</option>`).join('');
+                        catSel.value = cats.includes(prev) ? prev : 'all';
+                    }
+                    renderDualPricesTable();
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px; color:#DC2626;">${data.detail || 'تعذر تحميل الأسعار'}</td></tr>`;
+                }
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:#DC2626;">خطأ في الاتصال بالسيرفر</td></tr>';
+            }
+        }
+
+        function renderDualPricesTable() {
+            const tbody = document.getElementById('dualPricesTableBody');
+            if (!tbody) return;
+            const search = (document.getElementById('dualPriceSearch')?.value || '').trim().toLowerCase();
+            const cat = document.getElementById('dualPriceCatFilter')?.value || 'all';
+
+            const filtered = dualPricingItems.filter(it => {
+                const matchCat = (cat === 'all' || it.category === cat);
+                const matchSearch = (!search || it.name.toLowerCase().includes(search) || (it.category || '').toLowerCase().includes(search));
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px; color:#64748B;">لا توجد أصناف مطابقة للبحث</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(it => `
+                <tr style="border-bottom: 1px solid #F1F5F9;">
+                    <td style="padding: 8px 12px; font-weight: 800; color: #0F172A;">${it.name}</td>
+                    <td style="padding: 8px 12px; color: #64748B; font-size: 12px;">${it.category}</td>
+                    <td style="padding: 6px 12px;">
+                        <input type="number" step="0.5" min="0" value="${it.dine_in_price}"
+                            onchange="onDualPriceInputChange(${it.id}, 'dine_in_price', this.value)"
+                            style="width: 100%; padding: 6px 8px; border: 1.5px solid #FDBA74; border-radius: 8px; font-weight: 800; text-align: center; color: #C2410C;">
+                    </td>
+                    <td style="padding: 6px 12px;">
+                        <input type="number" step="0.5" min="0" value="${it.takeaway_price}"
+                            onchange="onDualPriceInputChange(${it.id}, 'takeaway_price', this.value)"
+                            style="width: 100%; padding: 6px 8px; border: 1.5px solid #6EE7B7; border-radius: 8px; font-weight: 800; text-align: center; color: #047857;">
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function onDualPriceInputChange(itemId, field, val) {
+            const item = dualPricingItems.find(i => i.id === itemId);
+            if (!item) return;
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 0) {
+                item[field] = num;
+            }
+        }
+
+        async function saveDualPricesTable() {
+            const resBox = document.getElementById('dualPriceSaveResult');
+            const role = (sessionStorage.getItem('cezar_role') || currentUserRole || '').toLowerCase();
+            if (role !== 'admin') {
+                if (resBox) {
+                    resBox.style.display = 'block';
+                    resBox.style.background = '#FEE2E2';
+                    resBox.style.color = '#991B1B';
+                    resBox.textContent = '⛔ صلاحية المالك فقط مطلوبة لحفظ الأسعار.';
+                }
+                return;
+            }
+            try {
+                const res = await fetch('/api/owner/dual-prices', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-User-Role': role },
+                    body: JSON.stringify({
+                        items: dualPricingItems.map(i => ({
+                            id: i.id,
+                            dine_in_price: i.dine_in_price,
+                            takeaway_price: i.takeaway_price
+                        }))
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    if (resBox) {
+                        resBox.style.display = 'block';
+                        resBox.style.background = '#DCFCE7';
+                        resBox.style.color = '#166534';
+                        resBox.style.border = '1px solid #86EFAC';
+                        resBox.textContent = '✅ ' + (data.message || 'تم حفظ الأسعار بنجاح!');
+                    }
+                    if (typeof fetchPosCatalog === 'function') fetchPosCatalog();
+                } else {
+                    if (resBox) {
+                        resBox.style.display = 'block';
+                        resBox.style.background = '#FEE2E2';
+                        resBox.style.color = '#991B1B';
+                        resBox.textContent = '❌ ' + (data.detail || 'فشل حفظ الأسعار');
+                    }
+                }
+            } catch (e) {
+                if (resBox) {
+                    resBox.style.display = 'block';
+                    resBox.style.background = '#FEE2E2';
+                    resBox.style.color = '#991B1B';
+                    resBox.textContent = '❌ تعذر الاتصال بالسيرفر';
+                }
             }
         }
 
@@ -9981,6 +10892,13 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                         document.getElementById('ownerTablesCountInput').value = currentOwnerSettings.tables_count || '25';
                     }
 
+                    if (document.getElementById('setOwnerReportWhatsapp')) document.getElementById('setOwnerReportWhatsapp').value = currentOwnerSettings.owner_report_whatsapp || '';
+                    if (document.getElementById('setOwnerReportEmail')) document.getElementById('setOwnerReportEmail').value = currentOwnerSettings.owner_report_email || '';
+                    if (document.getElementById('setSmtpHost')) document.getElementById('setSmtpHost').value = currentOwnerSettings.smtp_host || '';
+                    if (document.getElementById('setSmtpPort')) document.getElementById('setSmtpPort').value = currentOwnerSettings.smtp_port || '587';
+                    if (document.getElementById('setSmtpUser')) document.getElementById('setSmtpUser').value = currentOwnerSettings.smtp_user || '';
+                    if (document.getElementById('setSmtpPassword')) document.getElementById('setSmtpPassword').value = currentOwnerSettings.smtp_password || '';
+
                     updateLiveReceiptPreview();
                 }
             } catch(e) {
@@ -10017,6 +10935,66 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
                     alert('خطأ: ' + (data.detail || 'تعذر الحفظ'));
                 }
             } catch(e) {
+                alert('تعذر الاتصال بالسيرفر');
+            }
+        }
+
+        async function saveOwnerReportSettings() {
+            const payload = {
+                owner_report_whatsapp: (document.getElementById('setOwnerReportWhatsapp')?.value || '').trim(),
+                owner_report_email: (document.getElementById('setOwnerReportEmail')?.value || '').trim(),
+                smtp_host: (document.getElementById('setSmtpHost')?.value || '').trim(),
+                smtp_port: (document.getElementById('setSmtpPort')?.value || '587').trim(),
+                smtp_user: (document.getElementById('setSmtpUser')?.value || '').trim(),
+                smtp_password: (document.getElementById('setSmtpPassword')?.value || '').trim()
+            };
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ settings: payload })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    alert('✅ تم حفظ إعدادات التقرير اليومي للمالك');
+                    fetchOwnerSettings();
+                } else {
+                    alert('خطأ: ' + (data.detail || 'تعذر الحفظ'));
+                }
+            } catch (e) {
+                alert('تعذر الاتصال بالسيرفر');
+            }
+        }
+
+        async function sendOwnerDailyReport(channel, isTest) {
+            const role = (sessionStorage.getItem('cezar_role') || currentUserRole || '').toLowerCase();
+            try {
+                const res = await fetch('/api/owner/daily-report/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-User-Role': role },
+                    body: JSON.stringify({ channel: channel || 'both', test: !!isTest })
+                });
+                const data = await res.json();
+                const box = document.getElementById('ownerDailyReportPreviewBox');
+                const statusEl = document.getElementById('ownerDailyReportStatus');
+                const textEl = document.getElementById('ownerDailyReportText');
+                const waLink = document.getElementById('ownerDailyReportWaLink');
+                if (!res.ok) {
+                    alert('خطأ: ' + (data.detail || 'غير مصرح'));
+                    return;
+                }
+                if (box) box.style.display = 'block';
+                if (statusEl) {
+                    statusEl.textContent = channel === 'email'
+                        ? (data.email_note || '')
+                        : (data.whatsapp_note || '');
+                }
+                if (textEl) textEl.textContent = data.report_text || '';
+                if (waLink && data.whatsapp_url) {
+                    waLink.href = data.whatsapp_url;
+                    waLink.style.display = 'inline-block';
+                }
+            } catch (e) {
                 alert('تعذر الاتصال بالسيرفر');
             }
         }
@@ -10380,17 +11358,42 @@ function openAddPurchaseModal() { openRecordPurchaseModal(); }
             window.location.href = '/api/admin/backup-db';
         }
 
-        async function resetTestDataSafe() {
-            const input = prompt('⚠️ هل أنت متأكد من تصفير كافة الطلبات والمبيعات التجريبية؟\n(المنيو والأسعار والمخزون والموظفين سيبقون محفوظين بالكامل 100%)\n\nاكتب (تأكيد) أو (نعم) للمتابعة:');
-            if (!input) return;
-            const clean = input.trim().toLowerCase();
-            if (clean !== 'تأكيد' && clean !== 'تاكيد' && clean !== 'نعم' && clean !== 'ok' && clean !== 'yes') {
-                alert('تم إلغاء التصفير، لم يتم إجراء أي تغيير.');
-                return;
+        async function cleanSpecificTestData() {
+            const auth = _askOwnerPasswordForReset('تنظيف البيانات التجريبية للعميل الجديد');
+            if (!auth) return;
+            try {
+                const res = await fetch('/api/owner/clean-test-data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-User-Role': auth.role },
+                    body: JSON.stringify({ password: auth.password })
+                });
+                const data = await res.json();
+                if (res.ok && data.status === 'success') {
+                    alert('🧹 ' + data.message);
+                    if (typeof fetchOrders === 'function') fetchOrders();
+                    if (typeof fetchEmployees === 'function') fetchEmployees();
+                    if (typeof fetchSalaries === 'function') fetchSalaries();
+                    if (typeof fetchCurrentShift === 'function') fetchCurrentShift();
+                    if (typeof fetchAnalytics === 'function') fetchAnalytics();
+                    if (typeof loadBackupStats === 'function') loadBackupStats();
+                } else {
+                    alert('❌ ' + (data.detail || 'تعذر التنظيف'));
+                }
+            } catch (e) {
+                alert('تعذر الاتصال بالسيرفر');
             }
+        }
+
+        async function resetTestDataSafe() {
+            const auth = _askOwnerPasswordForReset('تصفير النظام وإعادة الضبط');
+            if (!auth) return;
 
             try {
-                const res = await fetch('/api/admin/reset-test-data', { method: 'POST' });
+                const res = await fetch('/api/admin/reset-test-data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-User-Role': auth.role },
+                    body: JSON.stringify({ password: auth.password })
+                });
                 const data = await res.json();
                 if (res.ok && data.status === 'success') {
                     alert('🧹 ' + data.message);

@@ -15,6 +15,8 @@ class MenuItem(Base):
     name = Column(String(150), nullable=False, index=True)
     category = Column(String(80), nullable=False, index=True)
     price = Column(Float, nullable=False)
+    dine_in_price = Column(Float, nullable=False, default=0.0)
+    takeaway_price = Column(Float, nullable=False, default=0.0)
     cost_price = Column(Float, default=0.0)  # تكلفة الخامات المباشرة للربحية
     description = Column(String(300), nullable=True)
     is_available = Column(Boolean, default=True)
@@ -78,6 +80,21 @@ class TableOrder(Base):
 
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class OrderItem(Base):
+    """تفاصيل أصناف الطلب مع حفظ سعر البيع الفعلي وقت الطلب (صالة / تيك أواي)."""
+    __tablename__ = "order_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    order_id = Column(Integer, ForeignKey("table_orders.id"), nullable=False, index=True)
+    menu_item_id = Column(Integer, ForeignKey("menu_items.id"), nullable=True, index=True)
+    item_name = Column(String(150), nullable=False)
+    quantity = Column(Integer, nullable=False, default=1)
+    unit_price = Column(Float, nullable=False, default=0.0)
+    line_total = Column(Float, nullable=False, default=0.0)
+    price_type = Column(String(20), nullable=False, default="dine_in")  # dine_in | takeaway
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class Reservation(Base):
